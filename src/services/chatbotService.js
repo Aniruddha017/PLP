@@ -111,9 +111,15 @@ export const chatbotService = {
   },
 
   /**
-   * Request adaptive multiple-choice questions for a topic.
+   * Request varied, difficulty-calibrated assessment questions for a topic.
    */
-  async generateQuiz({ subject, topic, difficulty = 'intermediate', conversationId = null }) {
+  async generateQuiz({
+    subject,
+    topic,
+    difficulty = 'medium',
+    questionCount = 8,
+    conversationId = null,
+  }) {
     if (!topic) throw new Error('Topic is required');
 
     let token = null;
@@ -136,9 +142,10 @@ export const chatbotService = {
         subject: subject || 'Computer Science',
         topic,
         difficulty,
+        question_count: questionCount,
         conversation_id: conversationId,
       }),
-      signal: AbortSignal.timeout(30000),
+      signal: AbortSignal.timeout(45000),
     });
 
     if (!response.ok) {

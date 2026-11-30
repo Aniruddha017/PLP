@@ -25,6 +25,7 @@ async def generate_quiz(
         subject=request.subject,
         topic=request.topic,
         difficulty=request.difficulty,
+        question_count=request.question_count,
         user_id=user_id,
     )
 

@@ -1,11 +1,18 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class QuizQuestion(BaseModel):
     id: int
+    question_type: str = "mcq"  # mcq, msq, true_false, fill_blank, code_output
+    difficulty: str = "medium"  # easy, medium, hard
     question: str
-    options: list[str]
-    correct_option_index: int
+    code_snippet: str = ""
+    options: list[str] = Field(default_factory=list)
+    correct_option_index: int | None = None
+    correct_option_indices: list[int] = Field(default_factory=list)
+    correct_answer: str = ""
+    acceptable_answers: list[str] = Field(default_factory=list)
+    hint: str = ""
     explanation: str
     key_formula: str = ""
 
@@ -13,7 +20,8 @@ class QuizQuestion(BaseModel):
 class QuizGenerateRequest(BaseModel):
     subject: str
     topic: str
-    difficulty: str = "intermediate"  # beginner, intermediate, advanced
+    difficulty: str = "medium"  # easy, medium, hard, mixed (also accepts beginner/intermediate/advanced)
+    question_count: int = 8
     conversation_id: str | None = None
 
 
@@ -26,7 +34,9 @@ class QuizGenerateResponse(BaseModel):
 
 class StudentAnswer(BaseModel):
     question_id: int
-    selected_option_index: int
+    selected_option_index: int | None = None
+    selected_option_indices: list[int] = Field(default_factory=list)
+    text_answer: str | None = None
 
 
 class QuizEvaluateRequest(BaseModel):
@@ -45,4 +55,4 @@ class QuizEvaluateResponse(BaseModel):
     percentage: int
     new_mastery_percentage: int
     feedback_summary: str
-    details: list[dict] = []
+    details: list[dict] = Field(default_factory=list)
