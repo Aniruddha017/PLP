@@ -138,7 +138,7 @@ export const chatbotService = {
         difficulty,
         conversation_id: conversationId,
       }),
-      signal: AbortSignal.timeout(15000),
+      signal: AbortSignal.timeout(30000),
     });
 
     if (!response.ok) {
@@ -176,7 +176,7 @@ export const chatbotService = {
         questions,
         student_answers: studentAnswers,
       }),
-      signal: AbortSignal.timeout(15000),
+      signal: AbortSignal.timeout(30000),
     });
 
     if (!response.ok) {

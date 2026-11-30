@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../auth/AuthContext';
+import { CollegeSelector } from '../ui/CollegeSelector';
+import { getValidSemestersForYear } from '../../data/aktuColleges';
 import {
   X,
   User,
@@ -248,13 +250,12 @@ export const ProfileModal = ({ isOpen, onClose, onRetakeOnboarding }) => {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-zinc-700 mb-1">College / University</label>
-                <input
-                  type="text"
+                <label className="block text-xs font-semibold text-zinc-700 mb-1">College / University (AKTU)</label>
+                <CollegeSelector
                   value={collegeName}
-                  onChange={(e) => setCollegeName(e.target.value)}
-                  placeholder="e.g. KNIT Sultanpur"
-                  className="w-full rounded-xl border border-zinc-200 px-3.5 py-2 text-sm text-zinc-900 focus:outline-none focus:border-zinc-900"
+                  onChange={setCollegeName}
+                  theme="light"
+                  placeholder="Select your AKTU college..."
                 />
               </div>
 

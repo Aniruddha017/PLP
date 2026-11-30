@@ -365,9 +365,18 @@ function AppContent() {
 
       {/* 5. Onboarding Page (/onboarding) */}
       {activePage === 'onboarding' && (
-        <OnboardingView
-          onComplete={() => navigate('/app')}
-        />
+        loading ? (
+          <div className="min-h-screen w-full bg-[#09090B] text-zinc-100 flex flex-col items-center justify-center p-6 select-none">
+            <div className="flex items-center gap-2.5 text-sm text-zinc-400 font-medium">
+              <CircleNotch size={18} className="animate-spin text-white" />
+              <span>Loading your profile...</span>
+            </div>
+          </div>
+        ) : (
+          <OnboardingView
+            onComplete={() => navigate('/app')}
+          />
+        )
       )}
 
       {/* 6. Learning App Console (/app) */}

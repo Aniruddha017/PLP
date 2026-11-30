@@ -17,6 +17,7 @@ export const QuizModal = ({
   const [evaluating, setEvaluating] = useState(false);
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
+  const [retryTick, setRetryTick] = useState(0);
 
   useEffect(() => {
     if (!isOpen || !topic) return;
@@ -40,7 +41,7 @@ export const QuizModal = ({
       } catch (err) {
         if (isCancelled) return;
         console.warn('Could not generate quiz:', err);
-        setError('Failed to generate diagnostic quiz. Please check server connection.');
+        setError('Failed to generate diagnostic quiz. Make sure the API server (npm run dev:api) is running.');
       } finally {
         if (!isCancelled) setLoading(false);
       }
@@ -51,7 +52,7 @@ export const QuizModal = ({
     return () => {
       isCancelled = true;
     };
-  }, [isOpen, subject, topic, conversationId]);
+  }, [isOpen, subject, topic, conversationId, retryTick]);
 
   if (!isOpen) return null;
 
@@ -130,8 +131,17 @@ export const QuizModal = ({
               <span>Generating conceptual diagnostic problems for {topic}...</span>
             </div>
           ) : error ? (
-            <div className="py-12 text-center text-rose-600 text-xs font-medium">
-              {error}
+            <div className="py-12 px-4 flex flex-col items-center justify-center text-center gap-3">
+              <p className="text-rose-600 text-xs font-medium max-w-sm leading-relaxed">
+                {error}
+              </p>
+              <button
+                type="button"
+                onClick={() => setRetryTick((t) => t + 1)}
+                className="px-4 py-2 rounded-xl bg-zinc-900 hover:bg-black text-white text-xs font-semibold transition-colors cursor-pointer"
+              >
+                Retry
+              </button>
             </div>
           ) : questions.length === 0 ? (
             <div className="py-12 text-center text-zinc-500 text-xs">
@@ -256,42 +266,44 @@ export const QuizModal = ({
         </div>
 
         {/* Footer Actions */}
-        <div className="mt-4 pt-3 border-t border-zinc-100 shrink-0 flex items-center justify-between">
-          <span className="text-[11px] text-zinc-400 font-medium">
-            {result ? 'Mastery percentage saved to your profile' : `${Object.keys(answers).length} of ${questions.length} answered`}
-          </span>
+        {(loading || questions.length > 0 || result) && (
+          <div className="mt-4 pt-3 border-t border-zinc-100 shrink-0 flex items-center justify-between">
+            <span className="text-[11px] text-zinc-400 font-medium">
+              {result ? 'Mastery percentage saved to your profile' : `${Object.keys(answers).length} of ${questions.length} answered`}
+            </span>
 
-          <div className="flex items-center gap-2">
-            {!result ? (
-              <button
-                type="button"
-                disabled={loading || evaluating || questions.length === 0}
-                onClick={handleSubmit}
-                className="px-4 py-2 rounded-xl bg-zinc-900 hover:bg-black disabled:opacity-40 text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer flex items-center gap-1.5"
-              >
-                {evaluating ? (
-                  <>
-                    <CircleNotch size={14} className="animate-spin" />
-                    <span>Grading...</span>
-                  </>
-                ) : (
-                  <>
-                    <span>Submit Assessment</span>
-                    <ArrowRight size={13} weight="bold" />
-                  </>
-                )}
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={onClose}
-                className="px-4 py-2 rounded-xl bg-zinc-900 hover:bg-black text-white text-xs font-semibold transition-colors cursor-pointer"
-              >
-                Done
-              </button>
-            )}
+            <div className="flex items-center gap-2">
+              {!result ? (
+                <button
+                  type="button"
+                  disabled={loading || evaluating || questions.length === 0}
+                  onClick={handleSubmit}
+                  className="px-4 py-2 rounded-xl bg-zinc-900 hover:bg-black disabled:opacity-40 text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer flex items-center gap-1.5"
+                >
+                  {evaluating ? (
+                    <>
+                      <CircleNotch size={14} className="animate-spin" />
+                      <span>Grading...</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>Submit Assessment</span>
+                      <ArrowRight size={13} weight="bold" />
+                    </>
+                  )}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="px-4 py-2 rounded-xl bg-zinc-900 hover:bg-black text-white text-xs font-semibold transition-colors cursor-pointer"
+                >
+                  Done
+                </button>
+              )}
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </div>
   );

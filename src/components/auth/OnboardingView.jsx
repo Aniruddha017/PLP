@@ -14,6 +14,8 @@ import {
   Books,
 } from '../icons';
 import Logo from '../Logo';
+import { CollegeSelector } from '../ui/CollegeSelector';
+import { getValidSemestersForYear } from '../../data/aktuColleges';
 
 const BRANCH_OPTIONS = [
   'Computer Science & Engineering (CSE)',
@@ -123,7 +125,15 @@ export const OnboardingView = ({ onComplete }) => {
   }, [userProfile, user, onComplete]);
 
   // Form State initialized from existing user profile if available
-  const [collegeName, setCollegeName] = useState(userProfile?.college_name || 'Kamla Nehru Institute of Technology (KNIT Sultanpur)');
+  const initialYear = userProfile?.year_of_study || 2;
+  const validInitialSems = getValidSemestersForYear(initialYear);
+  const initialSem = validInitialSems.includes(Number(userProfile?.semester))
+    ? Number(userProfile.semester)
+    : validInitialSems[1];
+
+  const [collegeName, setCollegeName] = useState(
+    userProfile?.college_name || 'Kamla Nehru Institute of Technology (KNIT), Sultanpur'
+  );
   const [branch, setBranch] = useState(userProfile?.branch || 'Computer Science & Engineering (CSE)');
   const [yearOfStudy, setYearOfStudy] = useState(userProfile?.year_of_study || 2);
   const [semester, setSemester] = useState(() => {
@@ -305,28 +315,14 @@ export const OnboardingView = ({ onComplete }) => {
               {/* College Name */}
               <div>
                 <label className="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-2">
-                  College / Institute Name <span className="text-red-400">*</span>
+                  College / Institute Name (AKTU) <span className="text-red-400">*</span>
                 </label>
-                <input
-                  type="text"
+                <CollegeSelector
                   value={collegeName}
-                  onChange={(e) => setCollegeName(e.target.value)}
-                  placeholder="e.g. Kamla Nehru Institute of Technology, Sultanpur"
-                  className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-3 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-white focus:ring-1 focus:ring-white transition-all"
+                  onChange={setCollegeName}
+                  theme="dark"
+                  placeholder="Select your AKTU college..."
                 />
-                <div className="flex flex-wrap gap-2 mt-2">
-                  <span className="text-[11px] text-zinc-500 self-center">Quick Suggestions:</span>
-                  {['KNIT Sultanpur', 'AKTU University', 'IIT / NIT'].map((item) => (
-                    <button
-                      key={item}
-                      type="button"
-                      onClick={() => setCollegeName(item)}
-                      className="text-[11px] px-2.5 py-1 rounded-lg bg-zinc-800/80 hover:bg-zinc-800 text-zinc-300 transition-colors"
-                    >
-                      {item}
-                    </button>
-                  ))}
-                </div>
               </div>
 
               {/* Branch Selection */}
@@ -419,6 +415,9 @@ export const OnboardingView = ({ onComplete }) => {
                       );
                     })}
                   </div>
+                  <p className="text-[11px] text-zinc-500 mt-2">
+                    Showing semesters for {YEAR_OPTIONS.find((y) => y.value === yearOfStudy)?.label} (Sem {yearOfStudy * 2 - 1} & Sem {yearOfStudy * 2}).
+                  </p>
                 </div>
               </div>
             </div>
