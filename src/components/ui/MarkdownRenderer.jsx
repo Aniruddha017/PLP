@@ -4,14 +4,55 @@ import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import 'katex/dist/katex.min.css';
 
+/**
+ * Normalizes LLM markdown/LaTeX output so remark-math and KaTeX parse it reliably
+ * without turning prose red or logging strict-mode Unicode warnings.
+ */
+function normalizeMarkdownMath(raw) {
+  if (typeof raw !== 'string') return '';
+
+  // Replace Unicode non-breaking hyphens/spaces that trigger KaTeX unknownSymbol warnings
+  const base = raw
+    .replace(/\u2011|\u2010|\u2012/g, '-')
+    .replace(/\u00a0/g, ' ');
+
+  // Leave fenced code blocks and inline code untouched
+  const segments = base.split(/(```[\s\S]*?```|`[^`\n]+`)/g);
+
+  return segments
+    .map((seg, idx) => {
+      if (idx % 2 === 1) return seg;
+
+      let out = seg;
+
+      // Convert \[ ... \] display math to $$ ... $$ on its own lines
+      out = out.replace(/\\\[([\s\S]*?)\\\]/g, (_, inner) => `\n\n$$\n${inner.trim()}\n$$\n\n`);
+
+      // Convert \( ... \) inline math to $ ... $
+      out = out.replace(/\\\(([\s\S]*?)\\\)/g, (_, inner) => `$${inner.trim()}$`);
+
+      // Ensure multi-line $$...$$ blocks have newlines around $$ so remark-math recognizes mathFlow
+      out = out.replace(/\$\$([\s\S]*?)\$\$/g, (match, inner) => {
+        if (inner.includes('\n')) {
+          return `\n\n$$\n${inner.trim()}\n$$\n\n`;
+        }
+        return match;
+      });
+
+      return out;
+    })
+    .join('');
+}
+
 export const MarkdownRenderer = ({ content, className = '' }) => {
   if (!content) return null;
+  const normalizedContent = normalizeMarkdownMath(content);
 
   return (
     <div className={`markdown-content text-xs sm:text-[13.5px] leading-relaxed text-zinc-700 space-y-2.5 ${className}`}>
       <ReactMarkdown
         remarkPlugins={[remarkMath]}
-        rehypePlugins={[rehypeKatex]}
+        rehypePlugins={[[rehypeKatex, { strict: false, throwOnError: false }]]}
         components={{
           h1: ({ node, ...props }) => <h1 className="font-display font-bold text-base sm:text-lg text-zinc-900 mt-3 mb-1" {...props} />,
           h2: ({ node, ...props }) => <h2 className="font-display font-bold text-sm sm:text-base text-zinc-900 mt-2.5 mb-1" {...props} />,
@@ -43,7 +84,7 @@ export const MarkdownRenderer = ({ content, className = '' }) => {
           ),
         }}
       >
-        {content}
+        {normalizedContent}
       </ReactMarkdown>
     </div>
   );

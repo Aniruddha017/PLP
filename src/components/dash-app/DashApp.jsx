@@ -14,9 +14,30 @@ import { SubjectsView } from './SubjectsView';
 import { ProgressView } from './ProgressView';
 import { DocLearningView } from './DocLearningView';
 import { TimetableView } from './TimetableView';
+import { HomeView } from './HomeView';
 import { conversationService } from '../../services/conversationService';
 import { chatbotService } from '../../services/chatbotService';
+import { markTopicCompletedInMastery } from '../../services/homeDashboardService';
 import csCurriculum from '../../data/csSubjects.json';
+
+const NAV_PATH_MAP = {
+  home: '/app',
+  chat: '/app/chat',
+  timetable: '/app/timetable',
+  'doc-learning': '/app/doc-learning',
+  subjects: '/app/subjects',
+  progress: '/app/progress',
+};
+
+function resolveDashNavFromLocation() {
+  if (typeof window === 'undefined') return 'home';
+  const pathname = window.location.pathname.replace(/\/+$/, '') || '/';
+  const sub = pathname.startsWith('/app/') ? pathname.slice(5) : '';
+  if (sub && sub !== 'home' && Object.prototype.hasOwnProperty.call(NAV_PATH_MAP, sub)) {
+    return sub;
+  }
+  return 'home';
+}
 
 export const DashApp = ({ onSignOut }) => {
   const { user, signOut } = useAuth();
@@ -24,7 +45,7 @@ export const DashApp = ({ onSignOut }) => {
 
   const [conversations, setConversations] = useState([]);
   const [activeChatId, setActiveChatId] = useState(null);
-  const [activeNav, setActiveNav] = useState('home');
+  const [activeNav, setActiveNav] = useState(resolveDashNavFromLocation);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [studyPlanOpen, setStudyPlanOpen] = useState(false);
   const [roadmapOpen, setRoadmapOpen] = useState(false);
@@ -32,6 +53,8 @@ export const DashApp = ({ onSignOut }) => {
   const [profileOpen, setProfileOpen] = useState(false);
   const [exportPdfContext, setExportPdfContext] = useState(null);
   const [customSyllabi, setCustomSyllabi] = useState([]);
+  const [subjectsSearch, setSubjectsSearch] = useState('');
+  const [topicMasteryList, setTopicMasteryList] = useState([]);
 
   // Per-conversation message storage: { [chatId]: [ { id, role, content, created_at, cards, key_insight, feedback } ] }
   const [messagesByChat, setMessagesByChat] = useState({});
@@ -52,7 +75,13 @@ export const DashApp = ({ onSignOut }) => {
 
         if (data && data.length > 0) {
           setConversations(data);
-          setActiveChatId((prev) => (data.some((c) => c.id === prev) ? prev : data[0].id));
+          const savedChatId =
+            typeof window !== 'undefined' ? localStorage.getItem(`plp_active_chat_${userId}`) : null;
+          setActiveChatId((prev) => {
+            if (prev && data.some((c) => c.id === prev)) return prev;
+            if (savedChatId && data.some((c) => c.id === savedChatId)) return savedChatId;
+            return data[0].id;
+          });
         } else {
           setConversations([]);
           setActiveChatId(null);
@@ -113,9 +142,10 @@ export const DashApp = ({ onSignOut }) => {
       try {
         const derivedTitle = text.length > 35 ? text.slice(0, 32).trim() + '...' : text.trim();
         const newConv = await conversationService.createConversation(userId, {
-          title: derivedTitle || 'New Conversation',
-          subject: 'General Study',
-          topic: derivedTitle || 'General Inquiry',
+          title: derivedTitle || 'General Doubt',
+          subject: 'General',
+          topic: derivedTitle || 'General Doubt',
+          chatType: 'general',
         });
         if (newConv) {
           chatId = newConv.id;
@@ -208,15 +238,39 @@ export const DashApp = ({ onSignOut }) => {
     setIsThinking(false);
   };
 
-  const handleNewChat = async () => {
+  // 1b. Fetch topic mastery records for live completion status
+  useEffect(() => {
     if (!userId) return;
+    let cancelled = false;
+    conversationService.getTopicMastery(userId).then((list) => {
+      if (!cancelled) setTopicMasteryList(list || []);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [userId]);
+
+  const handleNewChat = async (initialDoubtText = null) => {
+    if (!userId) return;
+    navigateNav('chat');
 
     try {
-      const newTitle = `Topic Study #${conversations.length + 1}`;
+      const generalCount = conversations.filter(
+        (c) =>
+          c.chat_type !== 'subject_topic' &&
+          (!c.subject || c.subject === 'General Study' || c.subject === 'General')
+      ).length;
+      const derivedTitle =
+        typeof initialDoubtText === 'string' && initialDoubtText.trim()
+          ? initialDoubtText.trim().length > 35
+            ? initialDoubtText.trim().slice(0, 32).trim() + '...'
+            : initialDoubtText.trim()
+          : `General Doubt #${generalCount + 1}`;
       const newConv = await conversationService.createConversation(userId, {
-        title: newTitle,
-        subject: 'General Study',
-        topic: 'Concept Inquiry',
+        title: derivedTitle,
+        subject: 'General',
+        topic: 'General Doubt',
+        chatType: 'general',
       });
 
       if (newConv) {
@@ -226,6 +280,9 @@ export const DashApp = ({ onSignOut }) => {
           ...prev,
           [newConv.id]: [],
         }));
+        if (typeof initialDoubtText === 'string' && initialDoubtText.trim()) {
+          handleSendMessage(initialDoubtText.trim(), newConv.id);
+        }
       }
     } catch (err) {
       console.warn('Could not create new chat in database:', err);
@@ -260,7 +317,7 @@ export const DashApp = ({ onSignOut }) => {
       if (newConv) {
         setConversations((prev) => [newConv, ...prev]);
         setActiveChatId(newConv.id);
-        setActiveNav('home');
+        navigateNav('chat');
         setMessagesByChat((prev) => ({
           ...prev,
           [newConv.id]: [],
@@ -273,7 +330,7 @@ export const DashApp = ({ onSignOut }) => {
       }
     } catch (err) {
       console.warn('Could not launch curriculum topic conversation:', err);
-      setActiveNav('home');
+      navigateNav('chat');
     }
   };
 
@@ -294,16 +351,79 @@ export const DashApp = ({ onSignOut }) => {
   const isTopicStudioChat = (chat) =>
     Boolean(
       chat &&
-        (chat.chat_type === 'subject_topic' ||
-          (chat.subject && chat.subject !== 'General Study' && chat.subject !== 'General'))
+      (chat.chat_type === 'subject_topic' ||
+        (chat.subject && chat.subject !== 'General Study' && chat.subject !== 'General'))
     );
+
+  const navigateNav = (navId) => {
+    const targetNav = Object.prototype.hasOwnProperty.call(NAV_PATH_MAP, navId) ? navId : 'home';
+    setActiveNav(targetNav);
+    if (typeof window !== 'undefined') {
+      const targetPath = NAV_PATH_MAP[targetNav];
+      const currentPath = window.location.pathname.replace(/\/+$/, '') || '/';
+      if (currentPath !== targetPath) {
+        window.history.pushState(null, '', targetPath);
+      }
+    }
+  };
+
+  useEffect(() => {
+    const handlePopState = () => {
+      setActiveNav(resolveDashNavFromLocation());
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  useEffect(() => {
+    if (userId && activeChatId && typeof window !== 'undefined') {
+      localStorage.setItem(`plp_active_chat_${userId}`, activeChatId);
+    }
+  }, [userId, activeChatId]);
+
+  const handleToggleTopicComplete = async (subjectName, topicName, markCompleted) => {
+    if (!userId) return;
+    const newMastery = markCompleted ? 100 : 40;
+    setTopicMasteryList((prev) => {
+      const exists = prev.some(
+        (m) => m.name?.toLowerCase() === topicName.toLowerCase()
+      );
+      if (exists) {
+        return prev.map((m) =>
+          m.name?.toLowerCase() === topicName.toLowerCase()
+            ? { ...m, mastery: newMastery, status: markCompleted ? 'Mastered' : 'In Review' }
+            : m
+        );
+      }
+      return [
+        ...prev,
+        {
+          id: `temp-${Date.now()}`,
+          name: topicName,
+          mastery: newMastery,
+          status: markCompleted ? 'Mastered' : 'In Review',
+        },
+      ];
+    });
+    await markTopicCompletedInMastery(userId, subjectName, topicName, markCompleted);
+  };
+
+  const currentTopicMastery = (() => {
+    if (!currentChat) return 0;
+    const tName = (currentChat.topic || currentChat.title || '').toLowerCase();
+    const found = topicMasteryList.find((m) => m.name?.toLowerCase() === tName);
+    return found?.mastery ?? 0;
+  })();
 
   const handleNavChange = (navId) => {
     if (navId === 'practice') {
       setQuizOpen(true);
       return;
     }
-    setActiveNav(navId);
+    if (navId === 'subjects') {
+      setSubjectsSearch('');
+    }
+    navigateNav(navId);
   };
 
   return (
@@ -311,15 +431,14 @@ export const DashApp = ({ onSignOut }) => {
       {/* Desktop Sidebar */}
       <div className="hidden md:flex h-full shrink-0">
         <Sidebar
-          activeChatId={activeChatId}
+          activeChatId={activeNav === 'chat' ? activeChatId : null}
           conversations={conversations}
           onSelectChat={(id) => {
             setActiveChatId(id);
-            setActiveNav('home');
+            navigateNav('chat');
           }}
           onNewChat={() => {
             handleNewChat();
-            setActiveNav('home');
           }}
           activeNav={activeNav}
           onNavChange={handleNavChange}
@@ -339,15 +458,14 @@ export const DashApp = ({ onSignOut }) => {
           {/* Drawer */}
           <div className="relative w-72 max-w-[80vw] bg-[#FAFAFA] h-full shadow-2xl z-10 flex flex-col">
             <Sidebar
-              activeChatId={activeChatId}
+              activeChatId={activeNav === 'chat' ? activeChatId : null}
               conversations={conversations}
               onSelectChat={(id) => {
                 setActiveChatId(id);
-                setActiveNav('home');
+                navigateNav('chat');
               }}
               onNewChat={() => {
                 handleNewChat();
-                setActiveNav('home');
               }}
               activeNav={activeNav}
               onNavChange={handleNavChange}
@@ -364,15 +482,34 @@ export const DashApp = ({ onSignOut }) => {
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col h-full bg-white overflow-hidden min-w-0">
-        {activeNav === 'subjects' ? (
+        {activeNav === 'home' ? (
+          <HomeView
+            conversations={conversations}
+            onQuickDoubt={(text) => handleNewChat(text)}
+            onResumeChat={(chatId) => {
+              setActiveChatId(chatId);
+              navigateNav('chat');
+            }}
+            onStartTopic={(subject, topic, meta) => handleSelectTopic(subject, topic, meta)}
+            onOpenSubjects={(courseSearch = '') => {
+              setSubjectsSearch(typeof courseSearch === 'string' ? courseSearch : '');
+              navigateNav('subjects');
+            }}
+            onOpenTimetable={() => navigateNav('timetable')}
+            onOpenProgress={() => navigateNav('progress')}
+            onOpenMobileMenu={() => setMobileMenuOpen(true)}
+          />
+        ) : activeNav === 'subjects' ? (
           <SubjectsView
+            key={subjectsSearch || 'default'}
+            initialSearch={subjectsSearch}
             onSelectTopic={handleSelectTopic}
             onExportCoursePdf={(ctx) => setExportPdfContext(ctx)}
             onSyllabiUpdated={setCustomSyllabi}
           />
         ) : activeNav === 'progress' ? (
           <ProgressView
-            onPracticeTopic={(subject, topicName) => {
+            onPracticeTopic={() => {
               setQuizOpen(true);
             }}
             onStartChat={(subject, topicName) => {
@@ -384,7 +521,7 @@ export const DashApp = ({ onSignOut }) => {
         ) : activeNav === 'timetable' ? (
           <TimetableView
             onStartChat={(subject, topic) => handleSelectTopic(subject, topic)}
-            onOpenQuiz={(subject, topic) => {
+            onOpenQuiz={() => {
               setQuizOpen(true);
             }}
             onOpenProfile={() => setProfileOpen(true)}
@@ -414,6 +551,8 @@ export const DashApp = ({ onSignOut }) => {
                 onExportPdf={(ctx) => setExportPdfContext(ctx)}
                 siblingTopics={getSiblingTopicsForChat(currentChat)}
                 onSelectSiblingTopic={(subj, top) => handleSelectTopic(subj, top)}
+                masteryPercentage={currentTopicMastery}
+                onToggleComplete={handleToggleTopicComplete}
               />
             ) : (
               <>

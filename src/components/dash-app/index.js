@@ -5,3 +5,4 @@ export { ChatView, ChatView as ConsoleChatView } from './ChatView';
 export { InputBar, InputBar as ConsoleInputBar } from './InputBar';
 export { StudyPlanModal } from './StudyPlanModal';
 export { TimetableView } from './TimetableView';
+export { HomeView } from './HomeView';

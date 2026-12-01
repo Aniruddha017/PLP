@@ -106,7 +106,7 @@ export const RoadmapModal = ({
               {roadmap.map((step, idx) => (
                 <div
                   key={step.step || idx}
-                  className="rounded-2xl border border-zinc-200/80 bg-white p-4.5 shadow-2xs hover:border-zinc-300 transition-colors"
+                  className="rounded-2xl border border-zinc-200/80 bg-white p-4 sm:p-5 shadow-xs hover:border-zinc-300 transition-colors"
                 >
                   <div className="flex items-start justify-between gap-3 mb-1.5">
                     <div className="flex items-center gap-2">
