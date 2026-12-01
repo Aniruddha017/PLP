@@ -1,0 +1,91 @@
+{
+  "dataset_rows": 14994,
+  "unique_students": 1600,
+  "train_rows": 10570,
+  "val_rows": 2204,
+  "test_rows": 2220,
+  "best_model": "XGBoost (Prerequisite-Masked)",
+  "evaluations": [
+    {
+      "Model": "Heuristic Baseline (Raw)",
+      "Top-1 Accuracy": 0.3171,
+      "Macro F1": 0.2944,
+      "Top-3 Hit Rate": 0.9099,
+      "NDCG@3": 0.6543,
+      "Raw Prereq Violation": 0.0,
+      "Final Prereq Violation": 0.0
+    },
+    {
+      "Model": "Logistic Regression (Raw)",
+      "Top-1 Accuracy": 0.7221,
+      "Macro F1": 0.7111,
+      "Top-3 Hit Rate": 0.9856,
+      "NDCG@3": 0.8801,
+      "Raw Prereq Violation": 0.0,
+      "Final Prereq Violation": 0.0
+    },
+    {
+      "Model": "Random Forest (Raw)",
+      "Top-1 Accuracy": 0.686,
+      "Macro F1": 0.6619,
+      "Top-3 Hit Rate": 0.9725,
+      "NDCG@3": 0.8569,
+      "Raw Prereq Violation": 0.0,
+      "Final Prereq Violation": 0.0
+    },
+    {
+      "Model": "PyTorch MLP (Raw)",
+      "Top-1 Accuracy": 0.7239,
+      "Macro F1": 0.7081,
+      "Top-3 Hit Rate": 0.9847,
+      "NDCG@3": 0.8804,
+      "Raw Prereq Violation": 0.0,
+      "Final Prereq Violation": 0.0
+    },
+    {
+      "Model": "XGBoost (Raw)",
+      "Top-1 Accuracy": 0.7275,
+      "Macro F1": 0.7137,
+      "Top-3 Hit Rate": 0.982,
+      "NDCG@3": 0.8806,
+      "Raw Prereq Violation": 0.0,
+      "Final Prereq Violation": 0.0
+    },
+    {
+      "Model": "Logistic Regression (Prereq-Masked)",
+      "Top-1 Accuracy": 0.7221,
+      "Macro F1": 0.7111,
+      "Top-3 Hit Rate": 0.986,
+      "NDCG@3": 0.8804,
+      "Raw Prereq Violation": 0.0,
+      "Final Prereq Violation": 0.0
+    },
+    {
+      "Model": "Random Forest (Prereq-Masked)",
+      "Top-1 Accuracy": 0.686,
+      "Macro F1": 0.6619,
+      "Top-3 Hit Rate": 0.9739,
+      "NDCG@3": 0.8579,
+      "Raw Prereq Violation": 0.0,
+      "Final Prereq Violation": 0.0
+    },
+    {
+      "Model": "PyTorch MLP (Prereq-Masked)",
+      "Top-1 Accuracy": 0.7239,
+      "Macro F1": 0.7081,
+      "Top-3 Hit Rate": 0.9847,
+      "NDCG@3": 0.8804,
+      "Raw Prereq Violation": 0.0,
+      "Final Prereq Violation": 0.0
+    },
+    {
+      "Model": "XGBoost (Prereq-Masked)",
+      "Top-1 Accuracy": 0.7275,
+      "Macro F1": 0.7137,
+      "Top-3 Hit Rate": 0.982,
+      "NDCG@3": 0.8806,
+      "Raw Prereq Violation": 0.0,
+      "Final Prereq Violation": 0.0
+    }
+  ]
+}

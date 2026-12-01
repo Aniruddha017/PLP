@@ -193,6 +193,40 @@ export const chatbotService = {
 
     return await response.json();
   },
+
+  /**
+   * Fetches ML-predicted next CS subject recommendations from XGBoost backend.
+   * Passing overrides allows interactive "what-if" simulation with studied subjects.
+   */
+  async getNextSubjectRecommendation(overrides = null) {
+    let token = null;
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      token = session?.access_token || null;
+    } catch (err) {
+      console.warn('Could not retrieve Supabase session token for next-subject prediction:', err);
+    }
+
+    const headers = { 'Content-Type': 'application/json' };
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+
+    const endpoint = `${CHATBOT_BASE_URL.replace(/\/+$/, '')}/recommendations/next-subject`;
+    const isPost = Boolean(overrides && Object.keys(overrides).length > 0);
+
+    const response = await fetch(isPost ? endpoint : `${endpoint}?top_k=3`, {
+      method: isPost ? 'POST' : 'GET',
+      headers,
+      ...(isPost ? { body: JSON.stringify({ top_k: 3, ...overrides }) } : {}),
+      signal: AbortSignal.timeout(8000),
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text().catch(() => '');
+      throw new Error(`Recommendation error ${response.status}: ${errorText || response.statusText}`);
+    }
+
+    return await response.json();
+  },
 };
 
 export default chatbotService;

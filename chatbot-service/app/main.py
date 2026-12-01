@@ -8,6 +8,7 @@ from app.api.routes.documents import router as documents_router
 from app.api.routes.timetable import router as timetable_router
 from app.api.routes.syllabus import router as syllabus_router
 from app.api.routes.export import router as export_router
+from app.api.routes.recommendations import router as recommendations_router
 
 
 app = FastAPI(
@@ -73,5 +74,10 @@ app.include_router(
 
 app.include_router(
     export_router,
+    prefix="/api/v1",
+)
+
+app.include_router(
+    recommendations_router,
     prefix="/api/v1",
 )

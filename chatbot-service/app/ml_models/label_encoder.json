@@ -1,0 +1,19 @@
+{
+  "classes": [
+    "cs-ai-ml",
+    "cs-algorithms",
+    "cs-arch",
+    "cs-compiler-design",
+    "cs-cybersecurity",
+    "cs-dbms",
+    "cs-digital-logic",
+    "cs-discrete-math",
+    "cs-distributed-systems",
+    "cs-dsa",
+    "cs-networks",
+    "cs-oop",
+    "cs-os",
+    "cs-prog-fund",
+    "cs-software-eng"
+  ]
+}

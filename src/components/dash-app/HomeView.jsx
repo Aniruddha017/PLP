@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../auth/AuthContext';
 import homeDashboardService from '../../services/homeDashboardService';
+import { NextSubjectCard } from './NextSubjectCard';
 import {
   ArrowRight,
   BookOpen,
@@ -246,7 +247,14 @@ export const HomeView = ({
               )}
             </section>
 
-            {/* 2. Enrolled Courses & Syllabus Completion % */}
+            {/* 2. ML Next Subject Predictor */}
+            <NextSubjectCard
+              userProfile={userProfile}
+              onStartTopic={onStartTopic}
+              onOpenSubjects={onOpenSubjects}
+            />
+
+            {/* 3. Enrolled Courses & Syllabus Completion % */}
             <section className="space-y-3.5">
               <div className="flex items-center justify-between gap-2">
                 <div>
