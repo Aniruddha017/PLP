@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Stack, Sun, Export, BookmarkSimple, Sparkle, List, Check, Lightning } from '../icons';
+import { Stack, Sun, BookmarkSimple, Sparkle, List, Lightning } from '../icons';
 
 export const Header = ({
   subject = 'Calculus III',
@@ -12,7 +12,6 @@ export const Header = ({
   onOpenQuiz,
 }) => {
   const [localBookmarked, setLocalBookmarked] = useState(isBookmarked);
-  const [exported, setExported] = useState(false);
 
   const bookmarked = onToggleBookmark !== undefined ? isBookmarked : localBookmarked;
 
@@ -21,16 +20,6 @@ export const Header = ({
       onToggleBookmark();
     } else {
       setLocalBookmarked((v) => !v);
-    }
-  };
-
-  const handleExport = () => {
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(
-        `AI Tutor Session — ${subject}: ${topic}\nURL: ${window.location.href}`
-      );
-      setExported(true);
-      setTimeout(() => setExported(false), 2000);
     }
   };
 
@@ -74,18 +63,6 @@ export const Header = ({
           className="flex h-8 w-8 items-center justify-center rounded-full text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 transition-colors cursor-pointer"
         >
           <Sun size={17} weight="bold" />
-        </button>
-
-        {/* Export / Share Button */}
-        <button
-          type="button"
-          onClick={handleExport}
-          title={exported ? 'Copied link to clipboard!' : 'Export Conversation'}
-          className={`flex h-8 w-8 items-center justify-center rounded-full transition-colors cursor-pointer ${
-            exported ? 'text-black bg-zinc-100' : 'text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900'
-          }`}
-        >
-          {exported ? <Check size={16} weight="bold" /> : <Export size={16} weight="bold" />}
         </button>
 
         {/* Bookmark Button */}

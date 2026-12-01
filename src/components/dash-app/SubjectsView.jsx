@@ -2,8 +2,8 @@ import { useState, useEffect } from 'react';
 import csCurriculum from '../../data/csSubjects.json';
 import { useAuth } from '../auth/AuthContext';
 import syllabusService from '../../services/syllabusService';
+import { getPinnedEnrollments, setCourseEnrolled } from '../../services/homeDashboardService';
 import {
-  Books,
   GraduationCap,
   Sparkle,
   ArrowRight,
@@ -13,6 +13,8 @@ import {
   FileText,
   CircleNotch,
   CaretDown,
+  Check,
+  Plus,
   X,
 } from '../icons';
 
@@ -22,11 +24,40 @@ const IMPORTANCE_STYLES = {
   low: 'bg-zinc-100 text-zinc-600 border-zinc-200',
 };
 
-export const SubjectsView = ({ onSelectTopic, onExportCoursePdf, onSyllabiUpdated }) => {
+export const SubjectsView = ({
+  onSelectTopic,
+  onExportCoursePdf,
+  onSyllabiUpdated,
+  initialSearch = '',
+}) => {
   const { user, userProfile } = useAuth();
-  const initialYear = userProfile?.year_of_study ? String(userProfile.year_of_study) : 'all';
+  const initialYear = initialSearch
+    ? 'all'
+    : userProfile?.year_of_study
+    ? String(userProfile.year_of_study)
+    : 'all';
   const [selectedYear, setSelectedYear] = useState(initialYear);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState(initialSearch);
+  const [pinnedCourses, setPinnedCourses] = useState(() => getPinnedEnrollments(user?.id));
+
+  const isSubjectEnrolled = (subjName) => {
+    const norm = subjName.toLowerCase();
+    const fromProfile = [
+      ...(Array.isArray(userProfile?.subjects_of_interest) ? userProfile.subjects_of_interest : []),
+      ...(Array.isArray(userProfile?.weak_subjects) ? userProfile.weak_subjects : []),
+    ];
+    return (
+      pinnedCourses.some((c) => c.toLowerCase() === norm) ||
+      fromProfile.some((c) => c.toLowerCase() === norm)
+    );
+  };
+
+  const handleToggleEnroll = (subjName) => {
+    if (!user?.id) return;
+    const currentlyPinned = pinnedCourses.some((c) => c.toLowerCase() === subjName.toLowerCase());
+    const next = setCourseEnrolled(user.id, subjName, !currentlyPinned);
+    setPinnedCourses(next);
+  };
 
   // Custom uploaded syllabi
   const [customSyllabi, setCustomSyllabi] = useState([]);
@@ -496,6 +527,27 @@ export const SubjectsView = ({ onSelectTopic, onExportCoursePdf, onSyllabiUpdate
                             {subj.name}
                           </h3>
                           <div className="flex items-center gap-1.5 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => handleToggleEnroll(subj.name)}
+                              className={`inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full border transition-colors cursor-pointer ${
+                                isSubjectEnrolled(subj.name)
+                                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                  : 'bg-white text-zinc-600 hover:text-zinc-900 border-zinc-200 hover:border-zinc-400'
+                              }`}
+                            >
+                              {isSubjectEnrolled(subj.name) ? (
+                                <>
+                                  <Check size={10} weight="bold" />
+                                  <span>Enrolled</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Plus size={10} weight="bold" />
+                                  <span>Enroll</span>
+                                </>
+                              )}
+                            </button>
                             {onExportCoursePdf && (
                               <button
                                 type="button"

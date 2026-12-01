@@ -12,6 +12,7 @@ import {
   Lightbulb,
   ArrowRight,
   GraduationCap,
+  CheckCircle,
 } from '../icons';
 
 const extractCodeBlocks = (messages = []) => {
@@ -40,6 +41,7 @@ export const TopicStudyView = ({
   siblingTopics = [],
   onSelectSiblingTopic,
   masteryPercentage = 0,
+  onToggleComplete,
 }) => {
   const [activeTab, setActiveTab] = useState('lesson'); // 'lesson' | 'formulas' | 'code'
   const bottomRef = useRef(null);
@@ -103,20 +105,36 @@ export const TopicStudyView = ({
           </button>
         </div>
 
-        <button
-          type="button"
-          onClick={() =>
-            onExportPdf?.({
-              subjectName,
-              topicName,
-              conversationId: conversation?.id,
-            })
-          }
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-zinc-200 hover:border-zinc-400 text-zinc-800 text-xs font-semibold shadow-2xs transition-colors cursor-pointer"
-        >
-          <Export size={13} weight="bold" />
-          <span>Export Topic PDF</span>
-        </button>
+        <div className="flex items-center gap-2">
+          {onToggleComplete && (
+            <button
+              type="button"
+              onClick={() => onToggleComplete(subjectName, topicName, masteryPercentage < 70)}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold shadow-2xs transition-colors cursor-pointer ${
+                masteryPercentage >= 70
+                  ? 'bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100'
+                  : 'bg-white border-zinc-200 text-zinc-700 hover:border-zinc-400 hover:text-zinc-900'
+              }`}
+            >
+              <CheckCircle size={13} weight={masteryPercentage >= 70 ? 'fill' : 'regular'} />
+              <span>{masteryPercentage >= 70 ? 'Completed' : 'Mark Complete'}</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() =>
+              onExportPdf?.({
+                subjectName,
+                topicName,
+                conversationId: conversation?.id,
+              })
+            }
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-zinc-200 hover:border-zinc-400 text-zinc-800 text-xs font-semibold shadow-2xs transition-colors cursor-pointer"
+          >
+            <Export size={13} weight="bold" />
+            <span>Export Topic PDF</span>
+          </button>
+        </div>
       </div>
 
       {/* Main Split Body */}

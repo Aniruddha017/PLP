@@ -73,51 +73,51 @@ export const ProgressView = ({ onPracticeTopic, onStartChat }) => {
         </div>
 
         {/* 4 Stat Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-          <div className="p-4.5 rounded-2xl bg-zinc-50 border border-zinc-200/80 shadow-2xs">
-            <span className="text-[11px] font-semibold text-zinc-500 uppercase tracking-wider block mb-1">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="p-4 sm:p-5 rounded-2xl bg-zinc-50 border border-zinc-200/80 shadow-xs flex flex-col justify-between">
+            <span className="text-[11px] font-semibold text-zinc-500 uppercase tracking-wider block">
               Average Mastery
             </span>
-            <div className="text-2xl sm:text-3xl font-display font-bold text-zinc-900 font-mono">
+            <div className="text-2xl sm:text-3xl font-display font-bold text-zinc-900 font-mono my-1.5">
               {data?.averageMastery || 0}%
             </div>
-            <span className="text-[10.5px] text-zinc-400 font-medium mt-1 block">
+            <span className="text-[11px] text-zinc-400 font-medium block">
               Across all recorded topics
             </span>
           </div>
 
-          <div className="p-4.5 rounded-2xl bg-zinc-50 border border-zinc-200/80 shadow-2xs">
-            <span className="text-[11px] font-semibold text-zinc-500 uppercase tracking-wider block mb-1">
+          <div className="p-4 sm:p-5 rounded-2xl bg-zinc-50 border border-zinc-200/80 shadow-xs flex flex-col justify-between">
+            <span className="text-[11px] font-semibold text-zinc-500 uppercase tracking-wider block">
               Mastered Topics
             </span>
-            <div className="text-2xl sm:text-3xl font-display font-bold text-zinc-900 font-mono">
+            <div className="text-2xl sm:text-3xl font-display font-bold text-zinc-900 font-mono my-1.5">
               {data?.masteredCount || 0}
             </div>
-            <span className="text-[10.5px] text-emerald-600 font-medium mt-1 block flex items-center gap-1">
+            <span className="text-[11px] text-emerald-600 font-medium inline-flex items-center gap-1">
               <CheckCircle size={12} weight="fill" /> Score &ge; 90%
             </span>
           </div>
 
-          <div className="p-4.5 rounded-2xl bg-zinc-50 border border-zinc-200/80 shadow-2xs">
-            <span className="text-[11px] font-semibold text-zinc-500 uppercase tracking-wider block mb-1">
+          <div className="p-4 sm:p-5 rounded-2xl bg-zinc-50 border border-zinc-200/80 shadow-xs flex flex-col justify-between">
+            <span className="text-[11px] font-semibold text-zinc-500 uppercase tracking-wider block">
               In Review
             </span>
-            <div className="text-2xl sm:text-3xl font-display font-bold text-zinc-900 font-mono">
+            <div className="text-2xl sm:text-3xl font-display font-bold text-zinc-900 font-mono my-1.5">
               {data?.inReviewCount || 0}
             </div>
-            <span className="text-[10.5px] text-zinc-500 font-medium mt-1 block">
+            <span className="text-[11px] text-zinc-500 font-medium block">
               Active retention zone
             </span>
           </div>
 
-          <div className="p-4.5 rounded-2xl bg-zinc-50 border border-zinc-200/80 shadow-2xs">
-            <span className="text-[11px] font-semibold text-zinc-500 uppercase tracking-wider block mb-1">
+          <div className="p-4 sm:p-5 rounded-2xl bg-zinc-50 border border-zinc-200/80 shadow-xs flex flex-col justify-between">
+            <span className="text-[11px] font-semibold text-zinc-500 uppercase tracking-wider block">
               Total Quizzes Taken
             </span>
-            <div className="text-2xl sm:text-3xl font-display font-bold text-zinc-900 font-mono">
+            <div className="text-2xl sm:text-3xl font-display font-bold text-zinc-900 font-mono my-1.5">
               {quizzes.length}
             </div>
-            <span className="text-[10.5px] text-zinc-400 font-medium mt-1 block">
+            <span className="text-[11px] text-zinc-400 font-medium block">
               Diagnostic assessments
             </span>
           </div>
@@ -172,7 +172,7 @@ export const ProgressView = ({ onPracticeTopic, onStartChat }) => {
           {topics.length === 0 ? (
             <p className="text-xs text-zinc-400 py-6 text-center">No topic mastery recorded yet.</p>
           ) : (
-            <div className="divide-y divide-zinc-100 max-h-96 overflow-y-auto">
+            <div className="divide-y divide-zinc-100 max-h-96 overflow-y-auto pr-1">
               {topics.map((t) => {
                 const nextReview = t.next_review_at ? new Date(t.next_review_at) : null;
                 const formattedDate = nextReview
@@ -182,7 +182,7 @@ export const ProgressView = ({ onPracticeTopic, onStartChat }) => {
                 return (
                   <div
                     key={t.id || t.topic_name}
-                    className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
+                    className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <span className={`flex h-2.5 w-2.5 rounded-full shrink-0 ${
@@ -207,7 +207,7 @@ export const ProgressView = ({ onPracticeTopic, onStartChat }) => {
                         <span className="font-bold font-mono text-zinc-900 block">
                           {t.mastery_percentage}%
                         </span>
-                        <span className="text-[10px] text-zinc-400 flex items-center gap-1">
+                        <span className="text-[10px] text-zinc-400 flex items-center justify-end gap-1">
                           <Clock size={11} /> Review: {formattedDate}
                         </span>
                       </div>

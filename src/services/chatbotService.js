@@ -49,7 +49,7 @@ export const chatbotService = {
 
     const endpoint = `${CHATBOT_BASE_URL.replace(/\/+$/, '')}/chat/`;
 
-    // 2. Dispatch request to FastAPI microservice with a 15-second timeout
+    // 2. Dispatch request to FastAPI microservice with a 45-second timeout
     const response = await fetch(endpoint, {
       method: 'POST',
       headers,
@@ -57,7 +57,7 @@ export const chatbotService = {
         conversation_id: conversationId || null,
         message: message.trim(),
       }),
-      signal: AbortSignal.timeout(15000),
+      signal: AbortSignal.timeout(45000),
     });
 
     if (!response.ok) {
@@ -99,7 +99,7 @@ export const chatbotService = {
         topic: topic,
         conversation_id: conversationId,
       }),
-      signal: AbortSignal.timeout(15000),
+      signal: AbortSignal.timeout(45000),
     });
 
     if (!response.ok) {
