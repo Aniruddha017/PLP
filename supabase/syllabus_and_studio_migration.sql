@@ -49,6 +49,7 @@ CREATE TABLE IF NOT EXISTS public.syllabus_topics (
     subtopics JSONB DEFAULT '[]'::jsonb,
     importance_level TEXT CHECK (importance_level IN ('high', 'medium', 'low')) DEFAULT 'medium',
     mastery_percentage INT DEFAULT 0 CHECK (mastery_percentage BETWEEN 0 AND 100),
+    cached_content JSONB DEFAULT NULL,
     created_at TIMESTAMPTZ DEFAULT NOW() NOT NULL
 );
 

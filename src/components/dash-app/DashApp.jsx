@@ -29,6 +29,10 @@ const NAV_PATH_MAP = {
   progress: '/app/progress',
 };
 
+function makeClientId(prefix) {
+  return `${prefix}-${Date.now()}`;
+}
+
 function resolveDashNavFromLocation() {
   if (typeof window === 'undefined') return 'home';
   const pathname = window.location.pathname.replace(/\/+$/, '') || '/';
@@ -158,7 +162,7 @@ export const DashApp = ({ onSignOut }) => {
     }
 
     const timeStr = new Date().toISOString();
-    const tempId = `temp-${Date.now()}`;
+    const tempId = makeClientId('temp');
     const userMsg = {
       id: tempId,
       role: 'user',
@@ -197,7 +201,7 @@ export const DashApp = ({ onSignOut }) => {
 
       if (apiResponse?.message) {
         const tutorMsg = {
-          id: `resp-${Date.now()}`,
+          id: makeClientId('resp'),
           role: 'assistant',
           content: apiResponse.message,
           cards: apiResponse.cards || [],
@@ -223,7 +227,7 @@ export const DashApp = ({ onSignOut }) => {
     const fallbackText =
       "I'm your AI Tutor. To generate live curriculum-aligned insights, please start the Python AI microservice (`uvicorn app.main:app --port 8000`). In the meantime, I'm ready to discuss any academic topic, formula, or concept you'd like to explore!";
     const tutorMsg = {
-      id: `resp-${Date.now()}`,
+      id: makeClientId('resp'),
       role: 'assistant',
       content: fallbackText,
       created_at: new Date().toISOString(),
@@ -305,6 +309,19 @@ export const DashApp = ({ onSignOut }) => {
   const handleSelectTopic = async (subject, topic, meta = {}) => {
     if (!userId) return;
 
+    // Reuse existing topic studio session instead of creating duplicate chats & LLM calls
+    const existing = conversations.find(
+      (c) =>
+        isTopicStudioChat(c) &&
+        (c.subject || '').toLowerCase() === (subject || '').toLowerCase() &&
+        (c.topic || c.title || '').toLowerCase() === (topic || '').toLowerCase()
+    );
+    if (existing) {
+      setActiveChatId(existing.id);
+      navigateNav('chat');
+      return;
+    }
+
     try {
       const newConv = await conversationService.createConversation(userId, {
         title: topic,
@@ -331,6 +348,46 @@ export const DashApp = ({ onSignOut }) => {
     } catch (err) {
       console.warn('Could not launch curriculum topic conversation:', err);
       navigateNav('chat');
+    }
+  };
+
+  // Opt-in tutor question from CourseView's slide-over drawer (reuses existing thread; stays inside Subjects)
+  const handleAskTutorInCourse = async (subjectName, topicName, questionText, meta = {}) => {
+    if (!userId || !questionText?.trim()) return;
+
+    const existing = conversations.find(
+      (c) =>
+        isTopicStudioChat(c) &&
+        (c.subject || '').toLowerCase() === (subjectName || '').toLowerCase() &&
+        (c.topic || c.title || '').toLowerCase() === (topicName || '').toLowerCase()
+    );
+
+    if (existing) {
+      setActiveChatId(existing.id);
+      await handleSendMessage(questionText.trim(), existing.id);
+      return;
+    }
+
+    try {
+      const newConv = await conversationService.createConversation(userId, {
+        title: topicName,
+        subject: subjectName,
+        topic: topicName,
+        chatType: 'subject_topic',
+        syllabusTopicId: meta.syllabusTopicId || null,
+      });
+
+      if (newConv) {
+        setConversations((prev) => [newConv, ...prev]);
+        setActiveChatId(newConv.id);
+        setMessagesByChat((prev) => ({
+          ...prev,
+          [newConv.id]: [],
+        }));
+        await handleSendMessage(questionText.trim(), newConv.id);
+      }
+    } catch (err) {
+      console.warn('Failed to ask opt-in tutor inside course:', err);
     }
   };
 
@@ -503,9 +560,14 @@ export const DashApp = ({ onSignOut }) => {
           <SubjectsView
             key={subjectsSearch || 'default'}
             initialSearch={subjectsSearch}
-            onSelectTopic={handleSelectTopic}
             onExportCoursePdf={(ctx) => setExportPdfContext(ctx)}
             onSyllabiUpdated={setCustomSyllabi}
+            topicMasteryList={topicMasteryList}
+            conversations={conversations}
+            messagesByChat={messagesByChat}
+            isThinking={isThinking}
+            onToggleTopicComplete={handleToggleTopicComplete}
+            onAskTutorInCourse={handleAskTutorInCourse}
           />
         ) : activeNav === 'progress' ? (
           <ProgressView

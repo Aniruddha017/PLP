@@ -1,3 +1,4 @@
+from typing import Any
 from pydantic import BaseModel, Field
 
 
@@ -8,6 +9,7 @@ class SyllabusTopicSchema(BaseModel):
     subtopics: list[str] = Field(default_factory=list)
     importance_level: str = "medium"
     mastery_percentage: int = 0
+    cached_content: dict[str, Any] | None = None
 
 
 class SyllabusUnitSchema(BaseModel):

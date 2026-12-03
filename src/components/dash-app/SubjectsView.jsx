@@ -3,6 +3,7 @@ import csCurriculum from '../../data/csSubjects.json';
 import { useAuth } from '../auth/AuthContext';
 import syllabusService from '../../services/syllabusService';
 import { getPinnedEnrollments, setCourseEnrolled } from '../../services/homeDashboardService';
+import { CourseView } from './CourseView';
 import {
   GraduationCap,
   Sparkle,
@@ -25,10 +26,15 @@ const IMPORTANCE_STYLES = {
 };
 
 export const SubjectsView = ({
-  onSelectTopic,
   onExportCoursePdf,
   onSyllabiUpdated,
   initialSearch = '',
+  topicMasteryList = [],
+  conversations = [],
+  messagesByChat = {},
+  isThinking = false,
+  onToggleTopicComplete,
+  onAskTutorInCourse,
 }) => {
   const { user, userProfile } = useAuth();
   const initialYear = initialSearch
@@ -39,6 +45,7 @@ export const SubjectsView = ({
   const [selectedYear, setSelectedYear] = useState(initialYear);
   const [searchQuery, setSearchQuery] = useState(initialSearch);
   const [pinnedCourses, setPinnedCourses] = useState(() => getPinnedEnrollments(user?.id));
+  const [activeCourseState, setActiveCourseState] = useState(null); // { course, initialTopicName }
 
   const isSubjectEnrolled = (subjName) => {
     const norm = subjName.toLowerCase();
@@ -141,6 +148,90 @@ export const SubjectsView = ({
   const toggleUnit = (unitId) => {
     setExpandedUnits((prev) => ({ ...prev, [unitId]: !prev[unitId] }));
   };
+
+  const openSyllabusCourse = (syllabus, topicName = null) => {
+    setActiveCourseState({
+      initialTopicName: topicName,
+      course: {
+        type: 'syllabus',
+        syllabusId: syllabus.id,
+        subjectName: syllabus.subject_name,
+        courseCode: syllabus.course_code,
+        semester: syllabus.semester,
+        units: (syllabus.units || []).map((u) => ({
+          ...u,
+          title: `Unit ${u.unit_number}: ${u.title}`,
+        })),
+      },
+    });
+  };
+
+  const openCurriculumCourse = (subj, topicName = null) => {
+    setActiveCourseState({
+      initialTopicName: topicName,
+      course: {
+        type: 'curriculum',
+        syllabusId: null,
+        subjectName: subj.name,
+        courseCode: null,
+        semester: null,
+        units: [
+          {
+            id: subj.id,
+            unit_number: 1,
+            title: 'Course Chapters',
+            topics: (subj.topics || []).map((t) => ({ topic_name: t })),
+          },
+        ],
+      },
+    });
+  };
+
+  const handleUnitGuideGenerated = (syllabusId, updatedUnit) => {
+    const nextSyllabi = customSyllabi.map((s) => {
+      if (s.id !== syllabusId) return s;
+      return {
+        ...s,
+        units: (s.units || []).map((u) =>
+          u.id === updatedUnit.id ? { ...u, topics: updatedUnit.topics } : u
+        ),
+      };
+    });
+    setCustomSyllabi(nextSyllabi);
+    onSyllabiUpdated?.(nextSyllabi);
+
+    setActiveCourseState((prev) => {
+      if (!prev || prev.course?.syllabusId !== syllabusId) return prev;
+      return {
+        ...prev,
+        course: {
+          ...prev.course,
+          units: (prev.course.units || []).map((u) =>
+            u.id === updatedUnit.id ? { ...u, topics: updatedUnit.topics } : u
+          ),
+        },
+      };
+    });
+  };
+
+  if (activeCourseState) {
+    return (
+      <CourseView
+        key={activeCourseState.course.subjectName + (activeCourseState.initialTopicName || '')}
+        course={activeCourseState.course}
+        initialTopicName={activeCourseState.initialTopicName}
+        topicMasteryList={topicMasteryList}
+        conversations={conversations}
+        messagesByChat={messagesByChat}
+        isThinking={isThinking}
+        onBack={() => setActiveCourseState(null)}
+        onToggleTopicComplete={onToggleTopicComplete}
+        onExportCoursePdf={onExportCoursePdf}
+        onUnitGuideGenerated={handleUnitGuideGenerated}
+        onAskTutorInCourse={onAskTutorInCourse}
+      />
+    );
+  }
 
   const filteredCustomSyllabi = customSyllabi.filter((s) => {
     if (selectedYear !== 'all' && s.academic_year && String(s.academic_year) !== selectedYear) {
@@ -380,6 +471,14 @@ export const SubjectsView = ({
                     </div>
 
                     <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => openSyllabusCourse(syllabus)}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-black text-white text-[11px] font-semibold transition-colors cursor-pointer"
+                      >
+                        <span>Open Course</span>
+                        <ArrowRight size={12} weight="bold" />
+                      </button>
                       {onExportCoursePdf && (
                         <button
                           type="button"
@@ -389,7 +488,7 @@ export const SubjectsView = ({
                               syllabusId: syllabus.id,
                             })
                           }
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-black text-white text-[11px] font-semibold transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-zinc-200 hover:border-zinc-400 text-zinc-800 text-[11px] font-semibold transition-colors cursor-pointer"
                         >
                           <Export size={13} weight="bold" />
                           <span>Export Course PDF</span>
@@ -445,14 +544,7 @@ export const SubjectsView = ({
                                 <button
                                   key={topic.id}
                                   type="button"
-                                  onClick={() =>
-                                    onSelectTopic?.(syllabus.subject_name, topic.topic_name, {
-                                      syllabusId: syllabus.id,
-                                      syllabusTopicId: topic.id,
-                                      unitTitle: `Unit ${unit.unit_number}: ${unit.title}`,
-                                      units: syllabus.units,
-                                    })
-                                  }
+                                  onClick={() => openSyllabusCourse(syllabus, topic.topic_name)}
                                   className="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-zinc-50/80 hover:bg-zinc-100 border border-zinc-200/60 text-left transition-colors group cursor-pointer text-xs"
                                 >
                                   <div className="flex items-center gap-2 min-w-0 pr-2">
@@ -468,7 +560,7 @@ export const SubjectsView = ({
                                     </span>
                                   </div>
                                   <span className="flex items-center gap-1 text-[11px] font-semibold text-zinc-500 group-hover:text-black shrink-0">
-                                    <span>Open Studio</span>
+                                    <span>Read Chapter</span>
                                     <ArrowRight size={12} weight="bold" />
                                   </span>
                                 </button>
@@ -573,23 +665,29 @@ export const SubjectsView = ({
                             <button
                               key={topic}
                               type="button"
-                              onClick={() =>
-                                onSelectTopic?.(subj.name, topic, {
-                                  subjectTopics: subj.topics,
-                                })
-                              }
+                              onClick={() => openCurriculumCourse(subj, topic)}
                               className="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-zinc-50/80 hover:bg-zinc-100/90 border border-zinc-200/60 text-left transition-colors group cursor-pointer text-xs"
                             >
                               <span className="text-zinc-700 font-medium group-hover:text-zinc-900 truncate pr-2">
                                 {topic}
                               </span>
                               <span className="flex items-center gap-1 text-[11px] font-semibold text-zinc-500 group-hover:text-black shrink-0">
-                                <span>Open Studio</span>
+                                <span>Read Chapter</span>
                                 <ArrowRight size={12} weight="bold" className="transition-transform group-hover:translate-x-0.5" />
                               </span>
                             </button>
                           ))}
                         </div>
+                      </div>
+                      <div className="pt-3 mt-2 border-t border-zinc-100 flex justify-end">
+                        <button
+                          type="button"
+                          onClick={() => openCurriculumCourse(subj)}
+                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-800 hover:text-black cursor-pointer"
+                        >
+                          <span>Open Full Course</span>
+                          <ArrowRight size={12} weight="bold" />
+                        </button>
                       </div>
                     </div>
                   ))}

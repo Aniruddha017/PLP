@@ -63,6 +63,20 @@ export const syllabusService = {
     }
     return await res.json();
   },
+
+  async generateUnitGuide(unitId) {
+    const headers = await getAuthHeaders();
+    const res = await fetch(`${API_BASE_URL.replace(/\/+$/, '')}/syllabus/units/${unitId}/generate-guide`, {
+      method: 'POST',
+      headers,
+      signal: AbortSignal.timeout(60000),
+    });
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      throw new Error(errData.detail || `Unit guide generation failed (${res.status})`);
+    }
+    return await res.json();
+  },
 };
 
 export default syllabusService;

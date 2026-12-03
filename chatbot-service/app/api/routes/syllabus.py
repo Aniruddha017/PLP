@@ -52,6 +52,24 @@ async def list_syllabi(current_user=Depends(get_current_user_optional)):
     return syllabus_service.get_user_syllabi(current_user.id)
 
 
+@router.post("/units/{unit_id}/generate-guide")
+async def generate_unit_guide(
+    unit_id: str,
+    current_user=Depends(get_current_user_optional),
+):
+    if not current_user:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Authentication required.",
+        )
+    try:
+        return syllabus_service.generate_unit_guide(current_user.id, unit_id)
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Unit guide generation failed: {str(e)}")
+
+
 @router.delete("/{syllabus_id}")
 async def delete_syllabus(
     syllabus_id: str,
