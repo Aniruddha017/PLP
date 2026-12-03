@@ -217,7 +217,7 @@ export const chatbotService = {
       method: isPost ? 'POST' : 'GET',
       headers,
       ...(isPost ? { body: JSON.stringify({ top_k: 3, ...overrides }) } : {}),
-      signal: AbortSignal.timeout(20000),
+      signal: AbortSignal.timeout(30000),
     });
 
     if (!response.ok) {

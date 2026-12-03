@@ -1,3 +1,5 @@
+from concurrent.futures import ThreadPoolExecutor
+
 from app.db.supabase import get_supabase_admin_client
 from app.services.document_parser import DocumentParserService
 from app.services.agents.syllabus_agent import syllabus_agent
@@ -131,6 +133,9 @@ class SyllabusService:
 
             units_out.append({**unit_row, "topics": topics_out})
 
+        if user_id:
+            from app.services.checkpoint_service import checkpoint_service
+            checkpoint_service.invalidate_cache(user_id)
         return {**syllabus_row, "units": units_out}
 
     def get_user_syllabi(self, user_id: str) -> list[dict]:
@@ -148,27 +153,39 @@ class SyllabusService:
             return []
 
         syllabus_ids = [s["id"] for s in syllabi]
-        units_res = (
-            db.table("syllabus_units")
-            .select("*")
-            .in_("syllabus_id", syllabus_ids)
-            .order("unit_number", desc=False)
-            .execute()
-        )
-        topics_res = (
-            db.table("syllabus_topics")
-            .select("*")
-            .in_("syllabus_id", syllabus_ids)
-            .order("order_index", desc=False)
-            .execute()
-        )
+
+        def fetch_units():
+            return (
+                get_supabase_admin_client()
+                .table("syllabus_units")
+                .select("*")
+                .in_("syllabus_id", syllabus_ids)
+                .order("unit_number", desc=False)
+                .execute()
+            ).data or []
+
+        def fetch_topics():
+            return (
+                get_supabase_admin_client()
+                .table("syllabus_topics")
+                .select("*")
+                .in_("syllabus_id", syllabus_ids)
+                .order("order_index", desc=False)
+                .execute()
+            ).data or []
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            f_units = pool.submit(fetch_units)
+            f_topics = pool.submit(fetch_topics)
+            units_data = f_units.result()
+            topics_data = f_topics.result()
 
         topics_by_unit: dict[str, list[dict]] = {}
-        for t in (topics_res.data or []):
+        for t in topics_data:
             topics_by_unit.setdefault(t["unit_id"], []).append(t)
 
         units_by_syllabus: dict[str, list[dict]] = {}
-        for u in (units_res.data or []):
+        for u in units_data:
             u_with_topics = {**u, "topics": topics_by_unit.get(u["id"], [])}
             units_by_syllabus.setdefault(u["syllabus_id"], []).append(u_with_topics)
 
@@ -177,6 +194,9 @@ class SyllabusService:
     def delete_syllabus(self, user_id: str, syllabus_id: str) -> bool:
         db = get_supabase_admin_client()
         db.table("custom_syllabi").delete().eq("id", syllabus_id).eq("user_id", user_id).execute()
+        if user_id:
+            from app.services.checkpoint_service import checkpoint_service
+            checkpoint_service.invalidate_cache(user_id)
         return True
 
     def generate_unit_guide(self, user_id: str, unit_id: str) -> dict:

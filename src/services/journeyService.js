@@ -124,7 +124,7 @@ export const journeyService = {
       method: 'POST',
       headers,
       body: JSON.stringify({ completed: Boolean(completed) }),
-      signal: AbortSignal.timeout(10000),
+      signal: AbortSignal.timeout(20000),
     });
     if (!res.ok) {
       const txt = await res.text().catch(() => '');

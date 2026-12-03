@@ -20,7 +20,7 @@ export const syllabusService = {
     const res = await fetch(`${API_BASE_URL.replace(/\/+$/, '')}/syllabus/`, {
       method: 'GET',
       headers,
-      signal: AbortSignal.timeout(15000),
+      signal: AbortSignal.timeout(25000),
     });
     if (!res.ok) return [];
     return await res.json();

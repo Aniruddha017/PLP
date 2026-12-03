@@ -14,6 +14,7 @@ momentum bonus tasks.
 from __future__ import annotations
 
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
 from typing import Any
 
@@ -229,9 +230,9 @@ class DailyPlanService:
         force_regenerate: bool = False,
     ) -> dict[str, Any]:
         today_str = date.today().isoformat()
-        journey = checkpoint_service.get_learning_journey(user_id)
 
         if not user_id:
+            journey = checkpoint_service.get_learning_journey(None)
             mode, tasks = self._build_tasks_from_journey(journey, 90)
             return {
                 "plan_date": today_str,
@@ -275,31 +276,45 @@ class DailyPlanService:
                 "is_completed": bool(tasks) and all(bool(t.get("completed")) for t in tasks),
             }
 
-        # Check most recent previous plan to reconcile missed tasks & adjust learning pace
-        profile: dict[str, Any] = {}
-        try:
-            p_res = db.table("profiles").select("*").eq("id", user_id).execute()
-            if p_res.data:
-                profile = p_res.data[0]
-        except Exception:
-            pass
+        # Check most recent previous plan & profile in parallel with learning journey computation
+        def fetch_profile() -> dict[str, Any]:
+            try:
+                p_res = get_supabase_admin_client().table("profiles").select("*").eq("id", user_id).execute()
+                return p_res.data[0] if p_res.data else {}
+            except Exception:
+                return {}
+
+        def fetch_prev_plan() -> list[dict[str, Any]]:
+            try:
+                prev_res = (
+                    get_supabase_admin_client()
+                    .table("student_daily_plans")
+                    .select("*")
+                    .eq("user_id", user_id)
+                    .lt("plan_date", today_str)
+                    .order("plan_date", desc=True)
+                    .limit(1)
+                    .execute()
+                )
+                return prev_res.data or []
+            except Exception:
+                return []
+
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            f_journey = pool.submit(checkpoint_service.get_learning_journey, user_id)
+            f_prof = pool.submit(fetch_profile)
+            f_prev = pool.submit(fetch_prev_plan)
+            journey = f_journey.result()
+            profile = f_prof.result()
+            prev_rows = f_prev.result()
 
         pace_factor = float(profile.get("learning_pace_factor") or 1.0)
         reconciled_from: str | None = None
         carried_items: list[dict[str, Any]] = []
 
         try:
-            prev_res = (
-                db.table("student_daily_plans")
-                .select("*")
-                .eq("user_id", user_id)
-                .lt("plan_date", today_str)
-                .order("plan_date", desc=True)
-                .limit(1)
-                .execute()
-            )
-            if prev_res.data:
-                prev = prev_res.data[0]
+            if prev_rows:
+                prev = prev_rows[0]
                 prev_tasks = prev.get("tasks") or []
                 planned_mins = max(1, sum(int(t.get("duration_minutes") or 20) for t in prev_tasks))
                 done_mins = sum(int(t.get("duration_minutes") or 20) for t in prev_tasks if t.get("completed"))
