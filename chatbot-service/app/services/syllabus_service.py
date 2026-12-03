@@ -149,5 +149,68 @@ class SyllabusService:
         db.table("custom_syllabi").delete().eq("id", syllabus_id).eq("user_id", user_id).execute()
         return True
 
+    def generate_unit_guide(self, user_id: str, unit_id: str) -> dict:
+        """
+        Generates and caches structured lesson notes, formulas, flashcards, and MCQs
+        for all uncached topics in a syllabus unit using a single batched LLM call.
+        """
+        db = get_supabase_admin_client()
+        unit_res = (
+            db.table("syllabus_units")
+            .select("id, syllabus_id, unit_number, title")
+            .eq("id", unit_id)
+            .eq("user_id", user_id)
+            .maybe_single()
+            .execute()
+        )
+        unit = unit_res.data if unit_res else None
+        if not unit:
+            raise ValueError("Syllabus unit not found.")
+
+        syl_res = (
+            db.table("custom_syllabi")
+            .select("subject_name")
+            .eq("id", unit["syllabus_id"])
+            .eq("user_id", user_id)
+            .maybe_single()
+            .execute()
+        )
+        subject_name = (syl_res.data or {}).get("subject_name") or "Computer Science"
+
+        topics_res = (
+            db.table("syllabus_topics")
+            .select("*")
+            .eq("unit_id", unit_id)
+            .eq("user_id", user_id)
+            .order("order_index", desc=False)
+            .execute()
+        )
+        topics = topics_res.data or []
+        uncached = [t for t in topics if not t.get("cached_content")]
+
+        if uncached:
+            unit_label = f"Unit {unit.get('unit_number', 1)}: {unit.get('title', '')}"
+            generated_map = syllabus_agent.generate_unit_guide(
+                subject_name=subject_name,
+                unit_title=unit_label,
+                topics=uncached,
+            )
+            for t in uncached:
+                content = generated_map.get(t["topic_name"])
+                if content:
+                    t["cached_content"] = content
+                    try:
+                        (
+                            db.table("syllabus_topics")
+                            .update({"cached_content": content})
+                            .eq("id", t["id"])
+                            .eq("user_id", user_id)
+                            .execute()
+                        )
+                    except Exception as e:
+                        print(f"[SyllabusService] Cache save warning for topic {t['id']}: {e}")
+
+        return {**unit, "topics": topics}
+
 
 syllabus_service = SyllabusService()
