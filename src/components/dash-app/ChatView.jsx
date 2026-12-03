@@ -67,7 +67,7 @@ export const ChatView = ({
   }
 
   return (
-    <div className="flex-1 overflow-y-auto px-4 py-6 sm:px-8 sm:py-8 text-left">
+    <div className="flex-1 overflow-y-auto px-4 py-6 sm:px-8 sm:py-8 text-left select-text">
       <div className="max-w-4xl mx-auto w-full space-y-6">
         {/* If this conversation has 0 messages yet */}
         {messages.length === 0 && (

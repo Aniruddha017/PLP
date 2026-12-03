@@ -79,7 +79,7 @@ export const LoginView = ({
   };
 
   return (
-    <div className="min-h-screen w-full bg-[#f0f2f5] text-zinc-800 flex items-center justify-center p-4 sm:p-6 relative overflow-hidden font-sans select-none">
+    <div className="dash-light-selection min-h-screen w-full bg-[#f0f2f5] text-zinc-800 flex items-center justify-center p-4 sm:p-6 relative overflow-hidden font-sans select-none">
       <div className="w-full max-w-[430px] relative z-10">
         {/* Brand Header */}
         <div className="text-center mb-8">

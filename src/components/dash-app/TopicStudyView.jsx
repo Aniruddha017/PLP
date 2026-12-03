@@ -141,7 +141,7 @@ export const TopicStudyView = ({
       <div className="flex-1 flex overflow-hidden">
         {/* Left: Active Studio Tab */}
         <div className="flex-1 flex flex-col overflow-hidden">
-          <div className="flex-1 overflow-y-auto px-4 sm:px-8 py-6">
+          <div className="flex-1 overflow-y-auto px-4 sm:px-8 py-6 select-text">
             <div className="max-w-3xl mx-auto space-y-6">
               {/* Topic Banner */}
               <div className="rounded-2xl border border-zinc-200/80 bg-zinc-50/70 p-4 flex items-center justify-between gap-3">

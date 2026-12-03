@@ -503,7 +503,7 @@ export default function Hero() {
         <div className="relative rounded-[22px] sm:rounded-[30px] p-1.5 sm:p-2.5 border border-white/20 bg-gradient-to-b from-white/[0.14] via-white/[0.04] to-transparent shadow-[0_-20px_70px_rgba(255,255,255,0.16),0_24px_90px_rgba(0,0,0,0.95)] backdrop-blur-2xl">
           
           {/* Pristine App Window (Image 2 Architecture) */}
-          <div className="relative overflow-hidden rounded-[18px] sm:rounded-[24px] bg-white text-zinc-900 border border-zinc-200/80 shadow-2xl flex flex-col md:flex-row min-h-[480px] sm:min-h-[590px]">
+          <div className="dash-light-selection relative overflow-hidden rounded-[18px] sm:rounded-[24px] bg-white text-zinc-900 border border-zinc-200/80 shadow-2xl flex flex-col md:flex-row min-h-[480px] sm:min-h-[590px]">
             
             {/* ── LEFT SIDEBAR (Desktop) ── */}
             <div className="hidden md:flex w-60 shrink-0 flex-col justify-between border-r border-zinc-200/70 bg-[#FAFAFA] p-4 text-left select-none">

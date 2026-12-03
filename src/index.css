@@ -81,7 +81,7 @@ a {
 
 /* Text selection */
 ::selection {
-  background: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.28);
   color: #FFFFFF;
 }
 
@@ -91,9 +91,10 @@ a {
   color: #FFFFFF;
 }
 
-.dash-light-selection pre ::selection,
-.dash-light-selection pre::selection {
-  background: rgba(255, 255, 255, 0.25);
+/* Preserve visible highlight on dark hero banners and code blocks inside light views */
+.dash-light-selection :is(pre, .bg-zinc-900, .bg-black) ::selection,
+.dash-light-selection :is(pre, .bg-zinc-900, .bg-black)::selection {
+  background: rgba(255, 255, 255, 0.28);
   color: #FFFFFF;
 }
 
