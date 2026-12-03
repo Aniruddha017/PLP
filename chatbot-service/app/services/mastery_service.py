@@ -331,6 +331,9 @@ class MasteryService:
             "updated_at": now.isoformat(),
         }
         self._safe_upsert_mastery(db, payload)
+        if user_id:
+            from app.services.checkpoint_service import checkpoint_service
+            checkpoint_service.invalidate_cache(user_id)
 
         return {
             "new_mastery_percentage": new_mastery,
@@ -397,6 +400,9 @@ class MasteryService:
             "updated_at": now.isoformat(),
         }
         self._safe_upsert_mastery(db, payload)
+        if user_id:
+            from app.services.checkpoint_service import checkpoint_service
+            checkpoint_service.invalidate_cache(user_id)
         return {
             "subject": subject,
             "topic_name": topic,

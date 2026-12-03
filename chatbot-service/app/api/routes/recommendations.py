@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
 
-from app.db.supabase import get_supabase_client
+from app.db.supabase import get_verified_user
 from app.schemas.recommendation import NextSubjectRequest, NextSubjectResponse
 from app.services.checkpoint_service import checkpoint_service
 from app.services.next_subject_service import next_subject_service
@@ -24,10 +24,9 @@ def get_current_user_optional(authorization: str | None = Header(None)):
         return None
 
     try:
-        client = get_supabase_client()
-        user_response = client.auth.get_user(token)
-        if user_response and user_response.user:
-            return user_response.user
+        user = get_verified_user(token)
+        if user:
+            return user
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

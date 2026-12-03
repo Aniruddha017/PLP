@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import re
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -152,28 +153,45 @@ class CurriculumService:
             if not syllabi:
                 return base_courses
 
-            for syl in syllabi:
-                syl_id = syl["id"]
-                units_res = (
-                    db.table("syllabus_units")
-                    .select("*")
-                    .eq("syllabus_id", syl_id)
+            syllabus_ids = [s["id"] for s in syllabi]
+
+            def fetch_all_units():
+                return (
+                    get_supabase_admin_client()
+                    .table("syllabus_units")
+                    .select("id, syllabus_id, unit_number, title")
+                    .in_("syllabus_id", syllabus_ids)
                     .order("unit_number")
                     .execute()
-                )
-                units_rows = units_res.data or []
-                unit_ids = [u["id"] for u in units_rows]
-                topics_by_unit: dict[str, list[dict[str, Any]]] = {}
-                if unit_ids:
-                    top_res = (
-                        db.table("syllabus_topics")
-                        .select("id, unit_id, topic_name, order_index, importance")
-                        .in_("unit_id", unit_ids)
-                        .order("order_index")
-                        .execute()
-                    )
-                    for t in top_res.data or []:
-                        topics_by_unit.setdefault(t["unit_id"], []).append(t)
+                ).data or []
+
+            def fetch_all_topics():
+                return (
+                    get_supabase_admin_client()
+                    .table("syllabus_topics")
+                    .select("id, unit_id, topic_name, order_index")
+                    .in_("syllabus_id", syllabus_ids)
+                    .order("order_index")
+                    .execute()
+                ).data or []
+
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                f_units = pool.submit(fetch_all_units)
+                f_topics = pool.submit(fetch_all_topics)
+                all_units_rows = f_units.result()
+                all_topics_rows = f_topics.result()
+
+            units_by_syl: dict[str, list[dict[str, Any]]] = {}
+            for u in all_units_rows:
+                units_by_syl.setdefault(u["syllabus_id"], []).append(u)
+
+            topics_by_unit: dict[str, list[dict[str, Any]]] = {}
+            for t in all_topics_rows:
+                topics_by_unit.setdefault(t["unit_id"], []).append(t)
+
+            for syl in syllabi:
+                syl_id = syl["id"]
+                units_rows = units_by_syl.get(syl_id, [])
 
                 matched_code = self.resolve_course_code(
                     f"{syl.get('course_code') or ''} {syl.get('subject_name') or ''}"

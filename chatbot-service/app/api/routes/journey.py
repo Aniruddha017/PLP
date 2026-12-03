@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
 
-from app.db.supabase import get_supabase_admin_client, get_supabase_client
+from app.db.supabase import get_supabase_admin_client, get_verified_user
 from app.schemas.journey import (
     CheckpointAssessEvaluateRequest,
     CheckpointAssessGenerateRequest,
@@ -24,10 +24,9 @@ def get_current_user_sync_optional(authorization: str | None = Header(None)):
     if not token:
         return None
     try:
-        client = get_supabase_client()
-        user_response = client.auth.get_user(token)
-        if user_response and user_response.user:
-            return user_response.user
+        user = get_verified_user(token)
+        if user:
+            return user
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -161,6 +160,7 @@ def update_exam_dates(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Could not save exam dates (ensure adaptive_journey_migration.sql has run): {str(e)}",
         )
+    checkpoint_service.invalidate_cache(current_user.id)
     return {"exam_dates": payload.exam_dates}
 
 

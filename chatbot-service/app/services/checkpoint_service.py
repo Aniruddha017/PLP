@@ -10,8 +10,11 @@ produces deterministic actionable diagnostic feedback.
 
 from __future__ import annotations
 
+import copy
 import json
 import random
+import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
@@ -37,6 +40,17 @@ class CheckpointService:
         self._pyq_bank: list[dict[str, Any]] | None = None
         self._db_pyq_table_available: bool = True
         self._checkpoint_table_available: bool = True
+        self._journey_cache_lock = threading.Lock()
+        self._journey_cache: dict[str, tuple[float, dict[str, Any]]] = {}
+        self._journey_inflight: dict[str, threading.Event] = {}
+        self._journey_cache_ttl = 20.0
+
+    def invalidate_cache(self, user_id: str | None = None) -> None:
+        with self._journey_cache_lock:
+            if user_id:
+                self._journey_cache.pop(user_id, None)
+            else:
+                self._journey_cache.clear()
 
     def _load_pyq_bank(self) -> list[dict[str, Any]]:
         if self._pyq_bank is None:
@@ -724,6 +738,42 @@ class CheckpointService:
 
     def get_learning_journey(self, user_id: str | None) -> dict[str, Any]:
         """Builds full interactive roadmap state + hybrid personalized sequence."""
+        if not user_id:
+            return self._compute_learning_journey(None)
+
+        now_mono = time.monotonic()
+        with self._journey_cache_lock:
+            cached = self._journey_cache.get(user_id)
+            if cached and cached[0] > now_mono:
+                return copy.deepcopy(cached[1])
+            inflight = self._journey_inflight.get(user_id)
+            is_owner = inflight is None
+            if is_owner:
+                inflight = threading.Event()
+                self._journey_inflight[user_id] = inflight
+
+        if not is_owner:
+            inflight.wait(timeout=25.0)
+            with self._journey_cache_lock:
+                cached = self._journey_cache.get(user_id)
+                if cached and cached[0] > time.monotonic():
+                    return copy.deepcopy(cached[1])
+
+        try:
+            result = self._compute_learning_journey(user_id)
+            with self._journey_cache_lock:
+                if len(self._journey_cache) > 128:
+                    self._journey_cache.clear()
+                self._journey_cache[user_id] = (time.monotonic() + self._journey_cache_ttl, copy.deepcopy(result))
+            return result
+        finally:
+            if is_owner:
+                with self._journey_cache_lock:
+                    ev = self._journey_inflight.pop(user_id, None)
+                    if ev:
+                        ev.set()
+
+    def _compute_learning_journey(self, user_id: str | None) -> dict[str, Any]:
         from app.services.hybrid_recommender_service import hybrid_recommender_service
 
         now = datetime.now(timezone.utc)
@@ -1130,6 +1180,7 @@ class CheckpointService:
                 }).execute()
             except Exception:
                 pass
+            self.invalidate_cache(user_id)
 
         return {
             "course_code": canonical_code,
