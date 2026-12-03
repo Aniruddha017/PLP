@@ -3,6 +3,7 @@ import { supabase } from '../utils/supabase';
 import analyticsService from './analyticsService';
 import syllabusService from './syllabusService';
 import timetableService from './timetableService';
+import journeyService from './journeyService';
 
 const ENROLLED_STORAGE_PREFIX = 'plp_enrolled_courses_';
 
@@ -68,16 +69,40 @@ export function setCourseEnrolled(userId, subjectName, enroll = true) {
 
 export async function markTopicCompletedInMastery(userId, subject, topicName, completed = true) {
   if (!userId || !subject || !topicName) return null;
-  const payload = {
-    user_id: userId,
-    subject,
-    topic_name: topicName,
-    mastery_percentage: completed ? 100 : 40,
-    status: completed ? 'Mastered' : 'In Review',
-    next_review_at: new Date(Date.now() + (completed ? 7 : 1) * 86400000).toISOString(),
-  };
 
   try {
+    const res = await journeyService.markSyllabusComplete({
+      subject,
+      topic: topicName,
+      completed,
+    });
+    if (res) return res;
+  } catch (apiErr) {
+    console.warn('[homeDashboardService] Journey syllabus-complete fallback:', apiErr?.message);
+  }
+
+  // Fallback direct Supabase update preserving verified mastery (never hardcodes 100%)
+  try {
+    const { data: existing } = await supabase
+      .from('student_topic_mastery')
+      .select('mastery_percentage, status')
+      .eq('user_id', userId)
+      .eq('subject', subject)
+      .eq('topic_name', topicName)
+      .maybeSingle();
+
+    const verifiedMastery = existing?.mastery_percentage ?? 0;
+    const status = existing?.status || (verifiedMastery >= 55 ? 'In Review' : 'Up Next');
+    const payload = {
+      user_id: userId,
+      subject,
+      topic_name: topicName,
+      syllabus_completed: Boolean(completed),
+      syllabus_completed_at: completed ? new Date().toISOString() : null,
+      mastery_percentage: verifiedMastery,
+      status,
+    };
+
     const { data, error } = await supabase
       .from('student_topic_mastery')
       .upsert(payload, { onConflict: 'user_id,subject,topic_name' })
@@ -86,7 +111,7 @@ export async function markTopicCompletedInMastery(userId, subject, topicName, co
     if (error) throw error;
     return data;
   } catch (err) {
-    console.warn('[homeDashboardService] Failed to update topic completion:', err);
+    console.warn('[homeDashboardService] Failed to update topic syllabus completion:', err);
     return null;
   }
 }
@@ -205,7 +230,9 @@ export const homeDashboardService = {
 
         const isCompleted =
           Boolean(mRecord) &&
-          (mRecord.mastery_percentage >= 70 || mRecord.status === 'Mastered');
+          (Boolean(mRecord.syllabus_completed) ||
+            mRecord.mastery_percentage >= 70 ||
+            mRecord.status === 'Mastered');
         const isStarted = isCompleted || Boolean(mRecord) || Boolean(cRecord);
 
         if (isCompleted) {

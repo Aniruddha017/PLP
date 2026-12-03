@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import {
   X,
   CheckCircle,
@@ -13,6 +13,7 @@ import {
   ArrowClockwise,
 } from '../icons';
 import chatbotService from '../../services/chatbotService';
+import journeyService from '../../services/journeyService';
 import MarkdownRenderer from '../ui/MarkdownRenderer';
 
 const DIFFICULTY_OPTIONS = [
@@ -59,11 +60,15 @@ export const QuizModal = ({
   subject = 'Computer Science',
   topic = 'General Inquiry',
   conversationId = null,
+  checkpointConfig = null, // { courseCode, mode: 'topic'|'weak_area'|'pyq'|'revision'|'gate', unitNumber, topicName, autoStart }
   onAskTutor,
+  onAssessmentComplete,
 }) => {
+  const isCheckpointMode = Boolean(checkpointConfig?.courseCode);
+  const cpMode = checkpointConfig?.mode || 'topic';
   const [phase, setPhase] = useState('setup'); // 'setup' | 'quiz' | 'results'
-  const [difficulty, setDifficulty] = useState('medium');
-  const [questionCount, setQuestionCount] = useState(8);
+  const [difficulty, setDifficulty] = useState(cpMode === 'gate' || cpMode === 'pyq' ? 'mixed' : 'medium');
+  const [questionCount, setQuestionCount] = useState(cpMode === 'gate' ? 12 : 8);
 
   const [questions, setQuestions] = useState([]);
   const [answers, setAnswers] = useState({});
@@ -75,10 +80,59 @@ export const QuizModal = ({
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
 
-  // Reset modal state whenever opened for a topic
+  const startQuizInternal = useCallback(
+    async (cfg = checkpointConfig, countOverride = questionCount, diffOverride = difficulty) => {
+      setPhase('quiz');
+      setLoading(true);
+      setError('');
+      setResult(null);
+      setAnswers({});
+      setCurrentIdx(0);
+      setRevealedHints({});
+
+      try {
+        if (cfg?.courseCode) {
+          const data = await journeyService.generateCheckpointAssessment({
+            courseCode: cfg.courseCode,
+            mode: cfg.mode || 'topic',
+            unitNumber: cfg.unitNumber ?? null,
+            topicName: cfg.topicName || null,
+            questionCount: countOverride,
+          });
+          setQuestions(data.questions || []);
+        } else {
+          const data = await chatbotService.generateQuiz({
+            subject,
+            topic,
+            difficulty: diffOverride,
+            questionCount: countOverride,
+            conversationId,
+          });
+          setQuestions(data.questions || []);
+        }
+      } catch (err) {
+        console.warn('Could not generate quiz:', err);
+        setError('Failed to generate diagnostic quiz. Make sure the API server (npm run dev:api) is running.');
+      } finally {
+        setLoading(false);
+      }
+    },
+    [checkpointConfig, questionCount, difficulty, subject, topic, conversationId]
+  );
+
+  // Reset modal state whenever opened for a topic or checkpoint
   useEffect(() => {
-    if (isOpen) {
-      setPhase('setup');
+    if (!isOpen) return;
+    let cancelled = false;
+    const nextCount = checkpointConfig?.mode === 'gate' ? 12 : checkpointConfig?.mode === 'revision' ? 5 : 8;
+    const nextDiff = checkpointConfig?.mode === 'gate' || checkpointConfig?.mode === 'pyq' ? 'mixed' : 'medium';
+
+    const init = async () => {
+      await Promise.resolve();
+      if (cancelled) return;
+      setDifficulty(nextDiff);
+      setQuestionCount(nextCount);
+      setPhase(checkpointConfig?.autoStart ? 'quiz' : 'setup');
       setQuestions([]);
       setAnswers({});
       setCurrentIdx(0);
@@ -87,36 +141,20 @@ export const QuizModal = ({
       setError('');
       setLoading(false);
       setEvaluating(false);
-    }
-  }, [isOpen, subject, topic]);
+      if (checkpointConfig?.autoStart && checkpointConfig?.courseCode) {
+        startQuizInternal(checkpointConfig, nextCount, 'mixed');
+      }
+    };
+    init();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, subject, topic, checkpointConfig, startQuizInternal]);
 
   if (!isOpen) return null;
 
-  const startQuiz = async () => {
-    setPhase('quiz');
-    setLoading(true);
-    setError('');
-    setResult(null);
-    setAnswers({});
-    setCurrentIdx(0);
-    setRevealedHints({});
-
-    try {
-      const data = await chatbotService.generateQuiz({
-        subject,
-        topic,
-        difficulty,
-        questionCount,
-        conversationId,
-      });
-      setQuestions(data.questions || []);
-    } catch (err) {
-      console.warn('Could not generate quiz:', err);
-      setError('Failed to generate diagnostic quiz. Make sure the API server (npm run dev:api) is running.');
-    } finally {
-      setLoading(false);
-    }
-  };
+  const startQuiz = () => startQuizInternal(checkpointConfig, questionCount, difficulty);
 
   const handleSelectSingle = (questionId, optionIndex) => {
     setAnswers((prev) => ({
@@ -169,16 +207,28 @@ export const QuizModal = ({
         };
       });
 
-      const res = await chatbotService.evaluateQuiz({
-        subject,
-        topic,
-        questions,
-        studentAnswers,
-        conversationId,
-      });
+      let res;
+      if (isCheckpointMode) {
+        res = await journeyService.evaluateCheckpointAssessment({
+          courseCode: checkpointConfig.courseCode,
+          mode: checkpointConfig.mode || 'topic',
+          topicName: checkpointConfig.topicName || topic,
+          questions,
+          studentAnswers,
+        });
+      } else {
+        res = await chatbotService.evaluateQuiz({
+          subject,
+          topic,
+          questions,
+          studentAnswers,
+          conversationId,
+        });
+      }
 
       setResult(res);
       setPhase('results');
+      onAssessmentComplete?.(res);
     } catch (err) {
       console.warn('Could not evaluate quiz:', err);
       setError('Evaluation error. Please try again.');
@@ -364,13 +414,23 @@ export const QuizModal = ({
                 {/* Active Question Card */}
                 <div className="p-5 rounded-2xl border border-zinc-200/80 bg-zinc-50/50 space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 flex-wrap">
                       <span className="text-[11px] font-bold text-zinc-500">
                         Question {currentIdx + 1} of {questions.length}
                       </span>
                       <span className="text-[10.5px] font-semibold px-2 py-0.5 rounded-full bg-zinc-200/70 text-zinc-800">
                         {TYPE_LABELS[currentQuestion.question_type] || 'Single Choice'}
                       </span>
+                      {currentQuestion.co_tag && (
+                        <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-zinc-900 text-white">
+                          Unit {currentQuestion.unit_number || 1} • {currentQuestion.co_tag} • {currentQuestion.bloom_level || 'K2'}
+                        </span>
+                      )}
+                      {currentQuestion.exam_session && (
+                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+                          {currentQuestion.exam_session} ({currentQuestion.marks || 2}M)
+                        </span>
+                      )}
                     </div>
                     <span
                       className={`text-[10.5px] font-semibold px-2 py-0.5 rounded-full border capitalize ${
@@ -525,11 +585,33 @@ export const QuizModal = ({
               <p className="text-xs sm:text-sm text-zinc-100 leading-relaxed">
                 {result.feedback_summary}
               </p>
-              <div className="pt-1 flex items-center gap-2 text-[11px] text-zinc-300">
-                <span>Updated Topic Mastery:</span>
-                <span className="font-bold font-mono text-white text-xs">
-                  {result.new_mastery_percentage}%
+              <div className="pt-1 flex flex-wrap items-center gap-3 text-[11px] text-zinc-300">
+                <span>
+                  Updated Topic Mastery:{' '}
+                  <strong className="font-mono text-white text-xs">{result.new_mastery_percentage}%</strong>
                 </span>
+                {result.conceptual_pct !== undefined && (
+                  <span>
+                    Conceptual (K1–K2):{' '}
+                    <strong className="font-mono text-emerald-300">{Math.round(result.conceptual_pct)}%</strong>
+                  </span>
+                )}
+                {result.applied_pct !== undefined && (
+                  <span>
+                    Applied (K3–K6):{' '}
+                    <strong className="font-mono text-amber-300">{Math.round(result.applied_pct)}%</strong>
+                  </span>
+                )}
+                {result.readiness_verdict && (
+                  <span className="px-2 py-0.5 rounded-full bg-white/15 text-white font-semibold">
+                    {result.readiness_verdict}
+                  </span>
+                )}
+                {Number(result.mistakes_logged || 0) > 0 && (
+                  <span className="text-rose-300 font-medium">
+                    +{result.mistakes_logged} saved to Mistake Bank
+                  </span>
+                )}
               </div>
             </div>
 

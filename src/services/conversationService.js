@@ -181,18 +181,29 @@ export const conversationService = {
   async getTopicMastery(userId, subject = null) {
     if (!userId) return [];
 
-    try {
+    const runQuery = async (cols) => {
       let query = supabase
         .from('student_topic_mastery')
-        .select('id, subject, topic_name, mastery_percentage, status, next_review_at')
+        .select(cols)
         .eq('user_id', userId)
         .order('mastery_percentage', { ascending: false });
-
       if (subject) {
         query = query.eq('subject', subject);
       }
+      return await query;
+    };
 
-      const { data, error } = await query;
+    try {
+      let { data, error } = await runQuery(
+        'id, subject, topic_name, mastery_percentage, status, next_review_at, syllabus_completed, conceptual_score, application_score, pyq_score'
+      );
+      if (error && /column|does not exist|PGRST204/i.test(error.message || '')) {
+        const fallback = await runQuery(
+          'id, subject, topic_name, mastery_percentage, status, next_review_at'
+        );
+        data = fallback.data;
+        error = fallback.error;
+      }
       if (error) throw error;
 
       return (data || []).map((d) => ({
@@ -201,6 +212,10 @@ export const conversationService = {
         mastery: d.mastery_percentage,
         status: d.status,
         nextReviewAt: d.next_review_at,
+        syllabusCompleted: Boolean(d.syllabus_completed || d.mastery_percentage >= 70),
+        conceptualScore: d.conceptual_score ?? null,
+        applicationScore: d.application_score ?? null,
+        pyqScore: d.pyq_score ?? null,
       }));
     } catch (err) {
       console.warn('Failed to load topic mastery from Supabase:', err);

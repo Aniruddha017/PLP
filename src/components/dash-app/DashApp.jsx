@@ -9,7 +9,6 @@ import { StudyPlanModal } from './StudyPlanModal';
 import { RoadmapModal } from './RoadmapModal';
 import { QuizModal } from './QuizModal';
 import { ProfileModal } from './ProfileModal';
-import { ExportPDFModal } from './ExportPDFModal';
 import { SubjectsView } from './SubjectsView';
 import { ProgressView } from './ProgressView';
 import { DocLearningView } from './DocLearningView';
@@ -54,8 +53,9 @@ export const DashApp = ({ onSignOut }) => {
   const [studyPlanOpen, setStudyPlanOpen] = useState(false);
   const [roadmapOpen, setRoadmapOpen] = useState(false);
   const [quizOpen, setQuizOpen] = useState(false);
+  const [checkpointQuizConfig, setCheckpointQuizConfig] = useState(null);
+  const [journeyRefreshKey, setJourneyRefreshKey] = useState(0);
   const [profileOpen, setProfileOpen] = useState(false);
-  const [exportPdfContext, setExportPdfContext] = useState(null);
   const [customSyllabi, setCustomSyllabi] = useState([]);
   const [subjectsSearch, setSubjectsSearch] = useState('');
   const [topicMasteryList, setTopicMasteryList] = useState([]);
@@ -440,7 +440,6 @@ export const DashApp = ({ onSignOut }) => {
 
   const handleToggleTopicComplete = async (subjectName, topicName, markCompleted) => {
     if (!userId) return;
-    const newMastery = markCompleted ? 100 : 40;
     setTopicMasteryList((prev) => {
       const exists = prev.some(
         (m) => m.name?.toLowerCase() === topicName.toLowerCase()
@@ -448,7 +447,7 @@ export const DashApp = ({ onSignOut }) => {
       if (exists) {
         return prev.map((m) =>
           m.name?.toLowerCase() === topicName.toLowerCase()
-            ? { ...m, mastery: newMastery, status: markCompleted ? 'Mastered' : 'In Review' }
+            ? { ...m, syllabusCompleted: Boolean(markCompleted) }
             : m
         );
       }
@@ -457,12 +456,14 @@ export const DashApp = ({ onSignOut }) => {
         {
           id: `temp-${Date.now()}`,
           name: topicName,
-          mastery: newMastery,
-          status: markCompleted ? 'Mastered' : 'In Review',
+          mastery: 0,
+          syllabusCompleted: Boolean(markCompleted),
+          status: 'Up Next',
         },
       ];
     });
     await markTopicCompletedInMastery(userId, subjectName, topicName, markCompleted);
+    setJourneyRefreshKey((k) => k + 1);
   };
 
   const currentTopicMastery = (() => {
@@ -554,13 +555,17 @@ export const DashApp = ({ onSignOut }) => {
             }}
             onOpenTimetable={() => navigateNav('timetable')}
             onOpenProgress={() => navigateNav('progress')}
+            onOpenCheckpointQuiz={(cfg) => {
+              setCheckpointQuizConfig(cfg);
+              setQuizOpen(true);
+            }}
+            dailyRefreshKey={journeyRefreshKey}
             onOpenMobileMenu={() => setMobileMenuOpen(true)}
           />
         ) : activeNav === 'subjects' ? (
           <SubjectsView
             key={subjectsSearch || 'default'}
             initialSearch={subjectsSearch}
-            onExportCoursePdf={(ctx) => setExportPdfContext(ctx)}
             onSyllabiUpdated={setCustomSyllabi}
             topicMasteryList={topicMasteryList}
             conversations={conversations}
@@ -571,8 +576,14 @@ export const DashApp = ({ onSignOut }) => {
           />
         ) : activeNav === 'progress' ? (
           <ProgressView
-            onPracticeTopic={() => {
+            refreshTrigger={journeyRefreshKey}
+            onStartCheckpointAssessment={(cfg) => {
+              setCheckpointQuizConfig(cfg);
               setQuizOpen(true);
+            }}
+            onStudyCheckpointTopic={(subject) => {
+              setSubjectsSearch(subject || '');
+              navigateNav('subjects');
             }}
             onStartChat={(subject, topicName) => {
               handleSelectTopic(subject, topicName);
@@ -610,7 +621,6 @@ export const DashApp = ({ onSignOut }) => {
                 isThinking={isThinking}
                 onSendMessage={handleSendMessage}
                 onOpenQuiz={() => setQuizOpen(true)}
-                onExportPdf={(ctx) => setExportPdfContext(ctx)}
                 siblingTopics={getSiblingTopicsForChat(currentChat)}
                 onSelectSiblingTopic={(subj, top) => handleSelectTopic(subj, top)}
                 masteryPercentage={currentTopicMastery}
@@ -655,21 +665,28 @@ export const DashApp = ({ onSignOut }) => {
         }
       />
 
-      {/* Adaptive Practice Quiz Modal */}
+      {/* Adaptive Practice & Checkpoint Quiz Modal */}
       <QuizModal
         isOpen={quizOpen}
-        onClose={() => setQuizOpen(false)}
-        subject={currentChat?.subject || 'Computer Science'}
-        topic={currentChat?.topic || currentChat?.title || 'General Inquiry'}
-        conversationId={currentChat?.id}
-        onAskTutor={(questionText) => handleSendMessage(questionText)}
-      />
-
-      {/* Course PDF Compiler & Export Modal */}
-      <ExportPDFModal
-        isOpen={Boolean(exportPdfContext)}
-        onClose={() => setExportPdfContext(null)}
-        exportContext={exportPdfContext}
+        onClose={() => {
+          setQuizOpen(false);
+          setCheckpointQuizConfig(null);
+        }}
+        subject={checkpointQuizConfig?.subject || currentChat?.subject || 'Computer Science'}
+        topic={checkpointQuizConfig?.topicName || currentChat?.topic || currentChat?.title || 'General Inquiry'}
+        conversationId={checkpointQuizConfig ? null : currentChat?.id}
+        checkpointConfig={checkpointQuizConfig}
+        onAskTutor={(questionText) =>
+          checkpointQuizConfig || activeNav !== 'chat'
+            ? handleNewChat(questionText)
+            : handleSendMessage(questionText)
+        }
+        onAssessmentComplete={() => {
+          setJourneyRefreshKey((k) => k + 1);
+          if (userId) {
+            conversationService.getTopicMastery(userId).then(setTopicMasteryList);
+          }
+        }}
       />
 
       {/* Student Profile & Learning Preferences Management Modal */}

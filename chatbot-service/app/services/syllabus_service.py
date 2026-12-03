@@ -59,19 +59,39 @@ class SyllabusService:
         syllabus_row = syllabus_res.data[0]
         syllabus_id = syllabus_row["id"]
 
-        # 2. Insert units & topics
+        # 2. Insert units & topics defensively
         units_out = []
-        for u_idx, unit in enumerate(extracted.get("units") or [], start=1):
-            unit_num = int(unit.get("unit_number") or u_idx)
+        raw_units = extracted.get("units") or []
+        if not isinstance(raw_units, list):
+            raw_units = []
+        for u_idx, unit in enumerate(raw_units, start=1):
+            if isinstance(unit, str):
+                unit = {"unit_number": u_idx, "title": unit, "topics": [{"topic_name": unit, "subtopics": [], "importance_level": "medium"}]}
+            elif not isinstance(unit, dict):
+                continue
+
+            try:
+                unit_num = int(unit.get("unit_number") or u_idx)
+            except (TypeError, ValueError):
+                unit_num = u_idx
+            try:
+                weight_pct = int(unit.get("weightage_percent") or 20)
+            except (TypeError, ValueError):
+                weight_pct = 20
+            try:
+                hours_alloc = int(unit.get("hours_allocated") or 10)
+            except (TypeError, ValueError):
+                hours_alloc = 10
+
             unit_res = (
                 db.table("syllabus_units")
                 .insert({
                     "syllabus_id": syllabus_id,
                     "user_id": user_id,
                     "unit_number": unit_num,
-                    "title": unit.get("title") or f"Unit {unit_num}",
-                    "weightage_percent": int(unit.get("weightage_percent") or 20),
-                    "hours_allocated": int(unit.get("hours_allocated") or 10),
+                    "title": str(unit.get("title") or f"Unit {unit_num}")[:150],
+                    "weightage_percent": max(1, min(100, weight_pct)),
+                    "hours_allocated": max(1, min(100, hours_alloc)),
                 })
                 .execute()
             )
@@ -79,19 +99,29 @@ class SyllabusService:
             unit_id = unit_row["id"]
 
             topics_out = []
-            for t_idx, topic in enumerate(unit.get("topics") or [], start=1):
+            raw_topics = unit.get("topics") or []
+            if not isinstance(raw_topics, list):
+                raw_topics = []
+            for t_idx, topic in enumerate(raw_topics, start=1):
+                if isinstance(topic, str):
+                    topic = {"topic_name": topic, "subtopics": [], "importance_level": "medium"}
+                elif not isinstance(topic, dict):
+                    continue
                 imp = str(topic.get("importance_level") or "medium").lower()
                 if imp not in {"high", "medium", "low"}:
                     imp = "medium"
+                subtopics = topic.get("subtopics") or []
+                if not isinstance(subtopics, list):
+                    subtopics = []
                 topic_res = (
                     db.table("syllabus_topics")
                     .insert({
                         "unit_id": unit_id,
                         "syllabus_id": syllabus_id,
                         "user_id": user_id,
-                        "topic_name": topic.get("topic_name") or f"Topic {t_idx}",
+                        "topic_name": str(topic.get("topic_name") or f"Topic {t_idx}")[:150],
                         "order_index": t_idx,
-                        "subtopics": topic.get("subtopics") or [],
+                        "subtopics": subtopics,
                         "importance_level": imp,
                         "mastery_percentage": 0,
                     })
