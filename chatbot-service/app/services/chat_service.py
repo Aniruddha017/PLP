@@ -126,6 +126,41 @@ class ChatService:
                         if goal:
                             system_content += f"\nSpecific Learning Goal: {goal}"
 
+                        # Inject compact live mastery + Mistake Bank context for adaptive tutor intervention
+                        try:
+                            m_res = (
+                                db.table("student_topic_mastery")
+                                .select("subject, topic_name, mastery_percentage, conceptual_score, application_score")
+                                .eq("user_id", user_id)
+                                .eq("subject", subject)
+                                .limit(6)
+                                .execute()
+                            )
+                            m_rows = m_res.data or []
+                            if m_rows:
+                                summary_bits = [
+                                    f"{r.get('topic_name')}: {r.get('mastery_percentage', 0)}%"
+                                    for r in m_rows[:4]
+                                ]
+                                system_content += f"\nCurrent Subject Mastery Telemetry: {', '.join(summary_bits)}"
+                        except Exception:
+                            pass
+
+                        try:
+                            from app.services.mistake_service import mistake_service
+                            mistakes = mistake_service.get_unresolved_mistakes(user_id=user_id, subject=subject, limit=3)
+                            if mistakes:
+                                err_lines = [
+                                    f"[{m.get('error_category', 'conceptual')}] {m.get('topic_name')}: {m.get('question_text', '')[:90]}"
+                                    for m in mistakes
+                                ]
+                                system_content += (
+                                    "\nActive Unresolved Mistakes in Mistake Bank (address gently & test with a micro-check): "
+                                    + " | ".join(err_lines)
+                                )
+                        except Exception:
+                            pass
+
                 # C. Retrieve the last 8 messages in this thread for conversational memory
                 msg_res = (
                     db.table("messages")

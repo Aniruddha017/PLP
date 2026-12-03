@@ -1,0 +1,1211 @@
+{
+  "version": "2.0.0",
+  "curriculum": "AKTU NEP-2020 B.Tech CSE (Years 1-4)",
+  "mastery_unlock_threshold": 65,
+  "readiness_thresholds": {
+    "unit_coverage_min_pct": 80,
+    "effective_mastery_min_pct": 70,
+    "weak_unit_floor_pct": 50,
+    "applied_min_pct": 60,
+    "pyq_min_pct": 60
+  },
+  "courses": [
+    {
+      "course_code": "BCS101",
+      "alt_codes": ["BCS201"],
+      "name": "Programming for Problem Solving",
+      "curated_subject_name": "Programming Fundamentals (C/C++)",
+      "ml_graph_id": "cs-prog-fund",
+      "year": 1,
+      "semester": 1,
+      "credits": 3,
+      "difficulty": 1,
+      "category": "Core",
+      "eval_scheme": { "ct": 20, "ta": 10, "te": 70, "total": 100 },
+      "hard_prereqs": [],
+      "soft_prereqs": [],
+      "next_flows": ["BCS301", "BCS403", "BCS302"],
+      "unit_bridges": [],
+      "aliases": [
+        "bcs101",
+        "bcs201",
+        "programming for problem solving",
+        "pfps",
+        "programming fundamentals",
+        "programming fundamentals (c/c++)",
+        "c programming"
+      ],
+      "course_outcomes": [
+        { "co": "CO1", "kl": ["K2", "K3"], "description": "Develop simple algorithms for arithmetic and logical problems." },
+        { "co": "CO2", "kl": ["K3"], "description": "Translate algorithms to programs and execute in C language." },
+        { "co": "CO3", "kl": ["K3"], "description": "Implement conditional branching, iteration and recursion." },
+        { "co": "CO4", "kl": ["K4"], "description": "Decompose a problem into functions using divide and conquer approach." },
+        { "co": "CO5", "kl": ["K2", "K3"], "description": "Use arrays, pointers and structures to develop algorithms and programs." }
+      ],
+      "units": [
+        {
+          "unit_number": 1,
+          "title": "Computer System, Algorithms & C Basics",
+          "hours": 8,
+          "co_tags": ["CO1", "CO2"],
+          "bloom_levels": ["K2", "K3"],
+          "topics": [
+            "Components of Computer System, Assembler, Compiler & Linker",
+            "Algorithms, Flowcharts & Pseudo Code",
+            "C Program Structure, Data Types, Variables & Storage Classes"
+          ]
+        },
+        {
+          "unit_number": 2,
+          "title": "Operators, Expressions & Conditional Branching",
+          "hours": 8,
+          "co_tags": ["CO2", "CO3"],
+          "bloom_levels": ["K2", "K3"],
+          "topics": [
+            "Arithmetic, Relational, Logical & Bitwise Operators",
+            "Operator Precedence, Associativity & Type Conversion",
+            "Conditional Branching: if-else & switch Statements"
+          ]
+        },
+        {
+          "unit_number": 3,
+          "title": "Loops, Arrays, Strings & Structures",
+          "hours": 8,
+          "co_tags": ["CO3", "CO5"],
+          "bloom_levels": ["K3"],
+          "topics": [
+            "Iteration & Loops: while, do-while, for, break & continue",
+            "1D & Multi-Dimensional Arrays, Strings",
+            "Structs, Unions & Enumerated Data Types"
+          ]
+        },
+        {
+          "unit_number": 4,
+          "title": "Functions, Recursion & Searching/Sorting",
+          "hours": 8,
+          "co_tags": ["CO3", "CO4"],
+          "bloom_levels": ["K3", "K4"],
+          "topics": [
+            "Functions, Call by Value vs Call by Reference",
+            "Recursion & Execution Call Stacks",
+            "Linear Search, Binary Search & Elementary Sorts (Bubble, Insertion, Selection)"
+          ]
+        },
+        {
+          "unit_number": 5,
+          "title": "Pointers, Dynamic Memory & File Handling",
+          "hours": 8,
+          "co_tags": ["CO5"],
+          "bloom_levels": ["K2", "K3"],
+          "topics": [
+            "Pointers & Direct Memory Addressing",
+            "Dynamic Memory Allocation (malloc, calloc, realloc, free)",
+            "File I/O, C Preprocessors, Macros & Self-Referential Structures"
+          ]
+        }
+      ]
+    },
+    {
+      "course_code": "BCS301",
+      "alt_codes": [],
+      "name": "Data Structure",
+      "curated_subject_name": "Data Structures",
+      "ml_graph_id": "cs-dsa",
+      "year": 2,
+      "semester": 3,
+      "credits": 4,
+      "difficulty": 3,
+      "category": "Core",
+      "eval_scheme": { "ct": 20, "ta": 10, "te": 70, "total": 100 },
+      "hard_prereqs": ["BCS101"],
+      "soft_prereqs": ["BCS303"],
+      "next_flows": ["BCS503", "BCS501", "BCS401"],
+      "unit_bridges": [
+        { "source_code": "BCS101", "source_unit": 5, "target_unit": 1, "note": "Revise C Pointers & malloc/free (BCS101 Unit V) before Linked Lists" },
+        { "source_code": "BCS101", "source_unit": 4, "target_unit": 2, "note": "Revise Call Stacks & Recursion (BCS101 Unit IV) before Stack & Recursion removal" }
+      ],
+      "aliases": ["bcs301", "data structure", "data structures", "dsa"],
+      "course_outcomes": [
+        { "co": "CO1", "kl": ["K1", "K2"], "description": "Describe memory representation and applications of linear/non-linear structures." },
+        { "co": "CO2", "kl": ["K2"], "description": "Discuss computational efficiency of searching and sorting algorithms." },
+        { "co": "CO3", "kl": ["K3"], "description": "Implement Trees and Graphs and perform operations." },
+        { "co": "CO4", "kl": ["K4"], "description": "Analyze recursion and its removal via explicit stack." },
+        { "co": "CO5", "kl": ["K5", "K6"], "description": "Select alternative data structure implementations for real-world problems." }
+      ],
+      "units": [
+        {
+          "unit_number": 1,
+          "title": "Asymptotic Analysis, Arrays & Linked Lists",
+          "hours": 8,
+          "co_tags": ["CO1"],
+          "bloom_levels": ["K1", "K2"],
+          "topics": [
+            "Time-Space Trade-off & Asymptotic Notations (Big-O, Theta, Omega)",
+            "Multidimensional Arrays, Row/Column-Major Index Formulae & Sparse Matrices",
+            "Singly, Doubly & Circular Linked Lists, Polynomial Arithmetic"
+          ]
+        },
+        {
+          "unit_number": 2,
+          "title": "Stacks, Recursion & Queues",
+          "hours": 8,
+          "co_tags": ["CO1", "CO4"],
+          "bloom_levels": ["K2", "K4"],
+          "topics": [
+            "Stack ADT, Infix/Prefix/Postfix Conversion & Evaluation",
+            "Tail Recursion, Recursion Removal & Tower of Hanoi",
+            "Queues, Circular Queues, Deque & Priority Queues"
+          ]
+        },
+        {
+          "unit_number": 3,
+          "title": "Searching, Hashing & Sorting",
+          "hours": 8,
+          "co_tags": ["CO2"],
+          "bloom_levels": ["K2", "K3"],
+          "topics": [
+            "Sequential, Indexed Sequential & Binary Search",
+            "Hash Tables & Collision Resolution Techniques",
+            "Insertion, Selection, Bubble, Quick, Merge, Heap & Radix Sort"
+          ]
+        },
+        {
+          "unit_number": 4,
+          "title": "Trees, AVL, B-Trees & Heaps",
+          "hours": 8,
+          "co_tags": ["CO3", "CO5"],
+          "bloom_levels": ["K3", "K5"],
+          "topics": [
+            "Binary Trees, Traversals, Huffman Coding & Threaded Binary Trees",
+            "Binary Search Trees (BST) & AVL Rotations",
+            "B-Trees & Binary Heap Operations"
+          ]
+        },
+        {
+          "unit_number": 5,
+          "title": "Graphs, MST & Shortest Paths",
+          "hours": 8,
+          "co_tags": ["CO3", "CO5"],
+          "bloom_levels": ["K3", "K6"],
+          "topics": [
+            "Graph Representations (Adjacency Matrix/List), BFS & DFS",
+            "Connected Components & Topological Ordering",
+            "Minimum Spanning Tree (Prim, Kruskal) & Dijkstra Shortest Path"
+          ]
+        }
+      ]
+    },
+    {
+      "course_code": "BCS302",
+      "alt_codes": [],
+      "name": "Computer Organization and Architecture",
+      "curated_subject_name": "Computer Architecture",
+      "ml_graph_id": "cs-arch",
+      "year": 2,
+      "semester": 3,
+      "credits": 4,
+      "difficulty": 3,
+      "category": "Core",
+      "eval_scheme": { "ct": 20, "ta": 10, "te": 70, "total": 100 },
+      "hard_prereqs": [],
+      "soft_prereqs": ["BCS101"],
+      "next_flows": ["BCS401", "BCS603", "BCS602"],
+      "unit_bridges": [],
+      "aliases": ["bcs302", "computer organization and architecture", "computer architecture", "coa"],
+      "course_outcomes": [
+        { "co": "CO1", "kl": ["K1", "K2"], "description": "Understand basic structure and bus/register transfer operations." },
+        { "co": "CO2", "kl": ["K2", "K4"], "description": "Analyze ALU design, Booth multiplication and IEEE-754 floating-point." },
+        { "co": "CO3", "kl": ["K3"], "description": "Implement control unit techniques, RISC and pipelining." },
+        { "co": "CO4", "kl": ["K2"], "description": "Understand hierarchical memory, cache mapping and virtual memory." },
+        { "co": "CO5", "kl": ["K2", "K4"], "description": "Understand interrupt-driven I/O, DMA and serial interfaces." }
+      ],
+      "units": [
+        {
+          "unit_number": 1,
+          "title": "Processor Organization & Bus Architecture",
+          "hours": 8,
+          "co_tags": ["CO1"],
+          "bloom_levels": ["K1", "K2"],
+          "topics": [
+            "Functional Units, System Buses & Bus Arbitration",
+            "Register, Bus & Memory Transfers (RTL)",
+            "General Register, Stack Organization & Addressing Modes"
+          ]
+        },
+        {
+          "unit_number": 2,
+          "title": "Arithmetic & Logic Unit (ALU) Design",
+          "hours": 8,
+          "co_tags": ["CO2"],
+          "bloom_levels": ["K2", "K4"],
+          "topics": [
+            "Carry Look-Ahead Adders",
+            "Booth's Signed Multiplication & Array Multiplier",
+            "IEEE 754 Floating-Point Representation & ALU Operations"
+          ]
+        },
+        {
+          "unit_number": 3,
+          "title": "Control Unit & Pipelining",
+          "hours": 8,
+          "co_tags": ["CO3"],
+          "bloom_levels": ["K3"],
+          "topics": [
+            "Instruction Cycle, Formats & Micro-Operations",
+            "Hardwired vs Horizontal/Vertical Microprogrammed Control",
+            "RISC Architecture & Instruction Pipelining"
+          ]
+        },
+        {
+          "unit_number": 4,
+          "title": "Memory Hierarchy & Virtual Memory",
+          "hours": 8,
+          "co_tags": ["CO4"],
+          "bloom_levels": ["K2", "K3"],
+          "topics": [
+            "RAM (2D/2.5D Organization), ROM & Memory Hierarchy",
+            "Cache Mapping (Direct, Associative, Set-Associative) & Replacement",
+            "Virtual Memory Concepts, Page Tables & TLB"
+          ]
+        },
+        {
+          "unit_number": 5,
+          "title": "Input/Output Organization & DMA",
+          "hours": 8,
+          "co_tags": ["CO5"],
+          "bloom_levels": ["K2", "K4"],
+          "topics": [
+            "I/O Interface, Interrupt Hardware & Exception Handling",
+            "Programmed I/O, Interrupt-Driven I/O & Direct Memory Access (DMA)",
+            "I/O Channels & Synchronous/Asynchronous Serial Communication"
+          ]
+        }
+      ]
+    },
+    {
+      "course_code": "BCS303",
+      "alt_codes": [],
+      "name": "Discrete Structures & Theory of Logic",
+      "curated_subject_name": "Discrete Mathematics",
+      "ml_graph_id": "cs-discrete-math",
+      "year": 2,
+      "semester": 3,
+      "credits": 3,
+      "difficulty": 2,
+      "category": "Core",
+      "eval_scheme": { "ct": 20, "ta": 10, "te": 70, "total": 100 },
+      "hard_prereqs": [],
+      "soft_prereqs": [],
+      "next_flows": ["BCS402", "BCS501", "BCS503", "BCS072"],
+      "unit_bridges": [],
+      "aliases": ["bcs303", "discrete structures", "discrete structures & theory of logic", "discrete mathematics", "dstl"],
+      "course_outcomes": [
+        { "co": "CO1", "kl": ["K3", "K4"], "description": "Solve problems using sets, relations, POSETs and lattices." },
+        { "co": "CO2", "kl": ["K1", "K2"], "description": "Apply functions and Boolean algebra / K-Maps." },
+        { "co": "CO3", "kl": ["K3"], "description": "Employ propositional and predicate logic inference rules." },
+        { "co": "CO4", "kl": ["K1", "K4"], "description": "Explore group theory, subgroups, cosets, rings and fields." },
+        { "co": "CO5", "kl": ["K2", "K6"], "description": "Illustrate graph theory and combinatorics in CS problems." }
+      ],
+      "units": [
+        {
+          "unit_number": 1,
+          "title": "Set Theory, Relations, POSETs & Lattices",
+          "hours": 8,
+          "co_tags": ["CO1"],
+          "bloom_levels": ["K3", "K4"],
+          "topics": [
+            "Sets, Operations & Properties of Relations (Equivalence, Partial Order)",
+            "Hasse Diagrams & POSETs",
+            "Bounded, Complemented, Distributive & Modular Lattices"
+          ]
+        },
+        {
+          "unit_number": 2,
+          "title": "Functions & Boolean Algebra",
+          "hours": 8,
+          "co_tags": ["CO2"],
+          "bloom_levels": ["K1", "K2"],
+          "topics": [
+            "Classification of Functions & Growth of Functions",
+            "Boolean Algebra Axioms & Expression Minimization",
+            "Karnaugh Maps (K-Maps)"
+          ]
+        },
+        {
+          "unit_number": 3,
+          "title": "Propositional & Predicate Logic",
+          "hours": 8,
+          "co_tags": ["CO3"],
+          "bloom_levels": ["K3"],
+          "topics": [
+            "Propositional Logic, Truth Tables, Tautology & Satisfiability",
+            "Theory of Inference & Proof Techniques",
+            "First-Order Predicate Logic, Quantifiers & WFF"
+          ]
+        },
+        {
+          "unit_number": 4,
+          "title": "Algebraic Structures (Groups, Rings & Fields)",
+          "hours": 8,
+          "co_tags": ["CO4"],
+          "bloom_levels": ["K1", "K4"],
+          "topics": [
+            "Groups, Subgroups, Cyclic Groups & Cosets",
+            "Lagrange's Theorem, Normal Subgroups & Homomorphisms",
+            "Permutation Groups, Rings & Fields"
+          ]
+        },
+        {
+          "unit_number": 5,
+          "title": "Graph Theory & Combinatorics",
+          "hours": 8,
+          "co_tags": ["CO5"],
+          "bloom_levels": ["K2", "K6"],
+          "topics": [
+            "Graph Types, Bipartite, Planar Graphs & Isomorphism",
+            "Euler Paths, Hamiltonian Cycles & Graph Coloring",
+            "Counting Techniques & Pigeonhole Principle"
+          ]
+        }
+      ]
+    },
+    {
+      "course_code": "BCS401",
+      "alt_codes": [],
+      "name": "Operating System",
+      "curated_subject_name": "Operating Systems",
+      "ml_graph_id": "cs-os",
+      "year": 2,
+      "semester": 4,
+      "credits": 4,
+      "difficulty": 4,
+      "category": "Core",
+      "eval_scheme": { "ct": 20, "ta": 10, "te": 70, "total": 100 },
+      "hard_prereqs": ["BCS301", "BCS302"],
+      "soft_prereqs": ["BCS101"],
+      "next_flows": ["BCS603", "BCS501", "BCS071"],
+      "unit_bridges": [
+        { "source_code": "BCS302", "source_unit": 4, "target_unit": 4, "note": "Revise Cache & Virtual Memory basics (BCS302 Unit IV) before Paging & Page Replacement" }
+      ],
+      "aliases": ["bcs401", "operating system", "operating systems", "os"],
+      "course_outcomes": [
+        { "co": "CO1", "kl": ["K1", "K2"], "description": "Understand OS structures and kernel architectures." },
+        { "co": "CO2", "kl": ["K1", "K2"], "description": "Analyze processes, threads and CPU scheduling." },
+        { "co": "CO3", "kl": ["K2"], "description": "Understand concurrency synchronization and deadlock handling." },
+        { "co": "CO4", "kl": ["K2"], "description": "Analyze memory management, paging and virtual memory." },
+        { "co": "CO5", "kl": ["K2", "K4"], "description": "Study disk scheduling, RAID and file systems." }
+      ],
+      "units": [
+        {
+          "unit_number": 1,
+          "title": "OS Structure & Architecture",
+          "hours": 8,
+          "co_tags": ["CO1"],
+          "bloom_levels": ["K1", "K2"],
+          "topics": [
+            "OS Classification (Batch, Time-Sharing, RTOS, Multiprocessor)",
+            "System Calls & Layered OS Services",
+            "Monolithic, Microkernel & Reentrant Kernel Architectures"
+          ]
+        },
+        {
+          "unit_number": 2,
+          "title": "Concurrent Processes & Synchronization",
+          "hours": 8,
+          "co_tags": ["CO2", "CO3"],
+          "bloom_levels": ["K2", "K3"],
+          "topics": [
+            "Critical Section Problem, Peterson's & Dekker's Solutions",
+            "Semaphores, Mutexes, Test-and-Set & IPC",
+            "Classical Problems (Producer-Consumer, Dining Philosophers, Sleeping Barber)"
+          ]
+        },
+        {
+          "unit_number": 3,
+          "title": "CPU Scheduling & Deadlocks",
+          "hours": 8,
+          "co_tags": ["CO2", "CO3"],
+          "bloom_levels": ["K2", "K4"],
+          "topics": [
+            "Process States, PCB, Threads & Context Switching",
+            "CPU Scheduling (FCFS, SJF, SRTF, RR, Priority, MLQ)",
+            "Deadlock Characterization, Prevention, Banker's Algorithm & Recovery"
+          ]
+        },
+        {
+          "unit_number": 4,
+          "title": "Memory Management & Virtual Memory",
+          "hours": 8,
+          "co_tags": ["CO4"],
+          "bloom_levels": ["K2", "K4"],
+          "topics": [
+            "Contiguous Allocation, Paging, Segmentation & Paged Segmentation",
+            "Demand Paging & Page Replacement (FIFO, LRU, Optimal)",
+            "Thrashing, Working Set Model & Locality of Reference"
+          ]
+        },
+        {
+          "unit_number": 5,
+          "title": "I/O Management, Disk Scheduling & File Systems",
+          "hours": 8,
+          "co_tags": ["CO5"],
+          "bloom_levels": ["K2", "K4"],
+          "topics": [
+            "I/O Buffering & Disk Scheduling (FCFS, SSTF, SCAN, C-SCAN)",
+            "RAID Levels & Storage Reliability",
+            "File Allocation, Directories, Inodes & File Protection"
+          ]
+        }
+      ]
+    },
+    {
+      "course_code": "BCS402",
+      "alt_codes": [],
+      "name": "Theory of Automata and Formal Languages",
+      "curated_subject_name": "Theory of Computation",
+      "ml_graph_id": "cs-discrete-math",
+      "year": 2,
+      "semester": 4,
+      "credits": 4,
+      "difficulty": 4,
+      "category": "Core",
+      "eval_scheme": { "ct": 20, "ta": 10, "te": 70, "total": 100 },
+      "hard_prereqs": ["BCS303"],
+      "soft_prereqs": [],
+      "next_flows": ["BCS602"],
+      "unit_bridges": [
+        { "source_code": "BCS303", "source_unit": 1, "target_unit": 1, "note": "Revise Set Theory & Inductive Proofs (BCS303) before DFA/NFA equivalence" }
+      ],
+      "aliases": ["bcs402", "theory of automata and formal languages", "tafl", "automata", "theory of computation", "toc"],
+      "course_outcomes": [
+        { "co": "CO1", "kl": ["K4", "K6"], "description": "Design FA, PDA, Turing machines and formal grammars." },
+        { "co": "CO2", "kl": ["K4", "K6"], "description": "Transform grammars, normal forms and formal languages." },
+        { "co": "CO3", "kl": ["K1", "K5"], "description": "Evaluate decidability, computability and complexity." },
+        { "co": "CO4", "kl": ["K2", "K3"], "description": "Prove closure properties and Pumping Lemma results." },
+        { "co": "CO5", "kl": ["K1", "K5"], "description": "Explain Church-Turing thesis and recursively enumerable languages." }
+      ],
+      "units": [
+        {
+          "unit_number": 1,
+          "title": "Finite Automata, Moore & Mealy Machines",
+          "hours": 8,
+          "co_tags": ["CO1"],
+          "bloom_levels": ["K4", "K6"],
+          "topics": [
+            "DFA, NFA & Epsilon-NFA Equivalence",
+            "Minimization of Finite Automata (Myhill-Nerode)",
+            "Moore and Mealy Machines & Conversions"
+          ]
+        },
+        {
+          "unit_number": 2,
+          "title": "Regular Expressions & Pumping Lemma",
+          "hours": 8,
+          "co_tags": ["CO2", "CO4"],
+          "bloom_levels": ["K3", "K4"],
+          "topics": [
+            "Regular Expressions, Kleene's & Arden's Theorem",
+            "Closure & Decision Properties of Regular Languages",
+            "Pumping Lemma for Non-Regular Languages"
+          ]
+        },
+        {
+          "unit_number": 3,
+          "title": "Context-Free Grammars & Normal Forms",
+          "hours": 8,
+          "co_tags": ["CO1", "CO2"],
+          "bloom_levels": ["K3", "K6"],
+          "topics": [
+            "CFG Derivations, Parse Trees & Ambiguity",
+            "Simplification of CFG & Left/Right Linear Grammars",
+            "Chomsky Normal Form (CNF), Greibach Normal Form (GNF) & Chomsky Hierarchy"
+          ]
+        },
+        {
+          "unit_number": 4,
+          "title": "Pushdown Automata (PDA) & CFLs",
+          "hours": 8,
+          "co_tags": ["CO1", "CO4"],
+          "bloom_levels": ["K4", "K6"],
+          "topics": [
+            "NPDA, DPDA & Acceptance by Empty Stack / Final State",
+            "Equivalence of CFG and PDA",
+            "Pumping Lemma & Closure Properties of CFLs"
+          ]
+        },
+        {
+          "unit_number": 5,
+          "title": "Turing Machines & Undecidability",
+          "hours": 8,
+          "co_tags": ["CO3", "CO5"],
+          "bloom_levels": ["K2", "K5"],
+          "topics": [
+            "Turing Machine Design & Variants (Multi-tape, Non-deterministic)",
+            "Church-Turing Thesis, Recursive & Recursively Enumerable Languages",
+            "Halting Problem, PCP & Undecidability Reductions"
+          ]
+        }
+      ]
+    },
+    {
+      "course_code": "BCS403",
+      "alt_codes": [],
+      "name": "Object Oriented Programming with Java",
+      "curated_subject_name": "Object-Oriented Design & Java/C++",
+      "ml_graph_id": "cs-oop",
+      "year": 2,
+      "semester": 4,
+      "credits": 3,
+      "difficulty": 2,
+      "category": "Core",
+      "eval_scheme": { "ct": 20, "ta": 10, "te": 70, "total": 100 },
+      "hard_prereqs": ["BCS101"],
+      "soft_prereqs": [],
+      "next_flows": ["BCS502", "BCS601"],
+      "unit_bridges": [],
+      "aliases": ["bcs403", "object oriented programming with java", "java", "object-oriented design & java/c++", "oop"],
+      "course_outcomes": [
+        { "co": "CO1", "kl": ["K3", "K4"], "description": "Develop OOP solutions in Java using classes, inheritance and polymorphism." },
+        { "co": "CO2", "kl": ["K2", "K4"], "description": "Implement exception handling, I/O streams and multithreading." },
+        { "co": "CO3", "kl": ["K3"], "description": "Apply modern Java features (lambdas, streams, functional interfaces)." },
+        { "co": "CO4", "kl": ["K4"], "description": "Analyze programs using the Java Collection Framework." },
+        { "co": "CO5", "kl": ["K5"], "description": "Build and test RESTful Web Services using Spring & Spring Boot." }
+      ],
+      "units": [
+        {
+          "unit_number": 1,
+          "title": "JVM Architecture, OOP Pillars & Packages",
+          "hours": 8,
+          "co_tags": ["CO1"],
+          "bloom_levels": ["K3", "K4"],
+          "topics": [
+            "JVM, JRE, Bytecode & Java Class Structure",
+            "Inheritance, Polymorphism, Abstraction, Interfaces & Overriding",
+            "Packages, CLASSPATH & Access Specifiers"
+          ]
+        },
+        {
+          "unit_number": 2,
+          "title": "Exceptions, File Streams & Multithreading",
+          "hours": 8,
+          "co_tags": ["CO2"],
+          "bloom_levels": ["K2", "K4"],
+          "topics": [
+            "Checked vs Unchecked Exceptions (try-catch-finally, throw/throws)",
+            "Byte & Character I/O Streams",
+            "Thread Lifecycle, Synchronization & Inter-thread Communication"
+          ]
+        },
+        {
+          "unit_number": 3,
+          "title": "Modern Java Features (Java 8+)",
+          "hours": 8,
+          "co_tags": ["CO3"],
+          "bloom_levels": ["K3"],
+          "topics": [
+            "Functional Interfaces & Lambda Expressions",
+            "Stream API, Method References & Default Methods",
+            "Try-with-resources, Annotations & Java Module System"
+          ]
+        },
+        {
+          "unit_number": 4,
+          "title": "Java Collection Framework & Generics",
+          "hours": 8,
+          "co_tags": ["CO4"],
+          "bloom_levels": ["K4"],
+          "topics": [
+            "Generics, Collections Hierarchy & Iterators",
+            "List, Set & Queue Implementations (ArrayList, HashSet, PriorityQueue)",
+            "Map Interface (HashMap, TreeMap), Comparable & Comparator"
+          ]
+        },
+        {
+          "unit_number": 5,
+          "title": "Spring Framework & Spring Boot REST Services",
+          "hours": 8,
+          "co_tags": ["CO5"],
+          "bloom_levels": ["K5"],
+          "topics": [
+            "Dependency Injection, IoC Container & Spring Beans",
+            "AOP & Spring Boot Auto-Configuration",
+            "RESTful Web Services (@RestController, HTTP Verbs & JSON)"
+          ]
+        }
+      ]
+    },
+    {
+      "course_code": "BCS501",
+      "alt_codes": [],
+      "name": "Database Management System",
+      "curated_subject_name": "Database Management Systems",
+      "ml_graph_id": "cs-dbms",
+      "year": 3,
+      "semester": 5,
+      "credits": 4,
+      "difficulty": 3,
+      "category": "Core",
+      "eval_scheme": { "ct": 20, "ta": 10, "te": 70, "total": 100 },
+      "hard_prereqs": ["BCS301", "BCS303"],
+      "soft_prereqs": ["BCS401"],
+      "next_flows": ["BCS601", "BCS058"],
+      "unit_bridges": [
+        { "source_code": "BCS303", "source_unit": 1, "target_unit": 3, "note": "Revise Set Relations & Closure proofs (BCS303 Unit I) before Armstrong Axioms & Normalization" },
+        { "source_code": "BCS401", "source_unit": 2, "target_unit": 5, "note": "Revise Locks & Synchronization (BCS401 Unit II) before Two-Phase Locking (2PL)" }
+      ],
+      "aliases": ["bcs501", "database management system", "database management systems", "dbms"],
+      "course_outcomes": [
+        { "co": "CO1", "kl": ["K3"], "description": "Model real-life database schemas using ER/EER diagrams." },
+        { "co": "CO2", "kl": ["K3", "K4"], "description": "Apply relational algebra, calculus and SQL queries." },
+        { "co": "CO3", "kl": ["K2", "K3"], "description": "Eliminate redundancy via Functional Dependencies and Normalization." },
+        { "co": "CO4", "kl": ["K2", "K4"], "description": "Analyze transaction serializability, ACID properties and recovery." },
+        { "co": "CO5", "kl": ["K3", "K6"], "description": "Implement concurrency control and indexing protocols." }
+      ],
+      "units": [
+        {
+          "unit_number": 1,
+          "title": "DBMS Architecture & ER Modeling",
+          "hours": 8,
+          "co_tags": ["CO1"],
+          "bloom_levels": ["K2", "K3"],
+          "topics": [
+            "3-Schema Architecture, Data Independence & DDL/DML",
+            "ER & Extended ER Modeling (Generalization, Aggregation)",
+            "Super Key, Candidate Key, Primary Key & ER-to-Table Reduction"
+          ]
+        },
+        {
+          "unit_number": 2,
+          "title": "Relational Model, Algebra & SQL",
+          "hours": 8,
+          "co_tags": ["CO2"],
+          "bloom_levels": ["K3", "K4"],
+          "topics": [
+            "Integrity Constraints, Relational Algebra & Tuple Calculus",
+            "SQL Queries, Joins, Aggregation, Views & Subqueries",
+            "PL/SQL Cursors, Triggers & Stored Procedures"
+          ]
+        },
+        {
+          "unit_number": 3,
+          "title": "Database Design & Normalization",
+          "hours": 8,
+          "co_tags": ["CO3"],
+          "bloom_levels": ["K2", "K3"],
+          "topics": [
+            "Functional Dependencies, Closure & Canonical Cover",
+            "Normal Forms (1NF, 2NF, 3NF, BCNF)",
+            "Lossless Join & Dependency-Preserving Decompositions, 4NF/5NF"
+          ]
+        },
+        {
+          "unit_number": 4,
+          "title": "Transaction Processing & Recovery",
+          "hours": 8,
+          "co_tags": ["CO4"],
+          "bloom_levels": ["K2", "K4"],
+          "topics": [
+            "ACID Properties & Transaction State Diagram",
+            "Conflict & View Serializability Testing (Precedence Graph)",
+            "Recoverability, Cascadeless Schedules & Log-Based Recovery"
+          ]
+        },
+        {
+          "unit_number": 5,
+          "title": "Concurrency Control & Indexing Internals",
+          "hours": 8,
+          "co_tags": ["CO4", "CO5"],
+          "bloom_levels": ["K3", "K6"],
+          "topics": [
+            "Lock-Based Protocols, Strict 2PL & Timestamp Ordering",
+            "Deadlock Handling, Multiple Granularity & MVCC",
+            "B+ Tree Indexing & Validation Techniques"
+          ]
+        }
+      ]
+    },
+    {
+      "course_code": "BCS502",
+      "alt_codes": [],
+      "name": "Web Technology",
+      "curated_subject_name": "Web Technology",
+      "ml_graph_id": "cs-software-eng",
+      "year": 3,
+      "semester": 5,
+      "credits": 4,
+      "difficulty": 2,
+      "category": "Core",
+      "eval_scheme": { "ct": 20, "ta": 10, "te": 70, "total": 100 },
+      "hard_prereqs": ["BCS403"],
+      "soft_prereqs": [],
+      "next_flows": ["BCS601", "BCS073"],
+      "unit_bridges": [],
+      "aliases": ["bcs502", "web technology", "web technologies", "wt"],
+      "course_outcomes": [
+        { "co": "CO1", "kl": ["K3", "K6"], "description": "Develop web pages using HTML and XML with DOM/SAX." },
+        { "co": "CO2", "kl": ["K2", "K3"], "description": "Apply CSS Box Model and responsive layout styling." },
+        { "co": "CO3", "kl": ["K3", "K6"], "description": "Build interactive apps with JavaScript, AJAX & TCP/IP Sockets." },
+        { "co": "CO4", "kl": ["K2", "K4", "K6"], "description": "Implement server-side RESTful APIs with EJB / Node.js & MongoDB." },
+        { "co": "CO5", "kl": ["K2", "K3", "K4"], "description": "Implement dynamic HTTP handling via Java Servlets & JSP." }
+      ],
+      "units": [
+        {
+          "unit_number": 1,
+          "title": "Web Protocols, HTML & XML",
+          "hours": 8,
+          "co_tags": ["CO1"],
+          "bloom_levels": ["K3", "K6"],
+          "topics": [
+            "Client-Server Model, HTTP Protocols & HTML Forms/Tables",
+            "XML, DTD & XML Schema (XSD)",
+            "XML Parsing with DOM and SAX"
+          ]
+        },
+        {
+          "unit_number": 2,
+          "title": "CSS Styling & Responsive Layout",
+          "hours": 8,
+          "co_tags": ["CO2"],
+          "bloom_levels": ["K2", "K3"],
+          "topics": [
+            "CSS Selectors, Box Model (Margin, Border, Padding)",
+            "Positioning, Floats, Pseudo-classes & Layout Design",
+            "Responsive Web Design Techniques"
+          ]
+        },
+        {
+          "unit_number": 3,
+          "title": "JavaScript, AJAX & Network Sockets",
+          "hours": 8,
+          "co_tags": ["CO3"],
+          "bloom_levels": ["K3", "K6"],
+          "topics": [
+            "JavaScript DOM Manipulation, Events & Form Validation",
+            "Asynchronous JavaScript & XML (AJAX / Fetch)",
+            "Java Networking: InetAddress, TCP/IP Sockets & Datagrams"
+          ]
+        },
+        {
+          "unit_number": 4,
+          "title": "Enterprise JavaBeans, Node.js & MongoDB",
+          "hours": 8,
+          "co_tags": ["CO4"],
+          "bloom_levels": ["K2", "K4", "K6"],
+          "topics": [
+            "EJB Architecture, Session/Entity Beans",
+            "Node.js Event Loop, Express RESTful APIs",
+            "NoSQL Document Operations with MongoDB"
+          ]
+        },
+        {
+          "unit_number": 5,
+          "title": "Java Servlets & JSP Session Tracking",
+          "hours": 8,
+          "co_tags": ["CO5"],
+          "bloom_levels": ["K2", "K4"],
+          "topics": [
+            "Servlet Lifecycle (init, service, destroy) & HTTP Requests",
+            "Session Tracking (Cookies, HttpSession, URL Rewriting)",
+            "JSP Implicit Objects, Directives & Custom Tag Libraries"
+          ]
+        }
+      ]
+    },
+    {
+      "course_code": "BCS503",
+      "alt_codes": [],
+      "name": "Design and Analysis of Algorithm",
+      "curated_subject_name": "Design & Analysis of Algorithms",
+      "ml_graph_id": "cs-algorithms",
+      "year": 3,
+      "semester": 5,
+      "credits": 4,
+      "difficulty": 4,
+      "category": "Core",
+      "eval_scheme": { "ct": 20, "ta": 10, "te": 70, "total": 100 },
+      "hard_prereqs": ["BCS301", "BCS303"],
+      "soft_prereqs": ["BCS101"],
+      "next_flows": ["BCS701", "BCS055", "BCS602"],
+      "unit_bridges": [
+        { "source_code": "BCS301", "source_unit": 4, "target_unit": 2, "note": "Revise BST & Heaps (BCS301 Unit IV) before Red-Black, B-Trees & Binomial/Fibonacci Heaps" },
+        { "source_code": "BCS301", "source_unit": 2, "target_unit": 4, "note": "Revise Recursion Call Stacks (BCS301 Unit II) before Dynamic Programming & Backtracking" }
+      ],
+      "aliases": ["bcs503", "design and analysis of algorithm", "design & analysis of algorithms", "daa", "algorithms"],
+      "course_outcomes": [
+        { "co": "CO1", "kl": ["K4", "K6"], "description": "Design algorithms and analyze asymptotic runtime/memory complexity." },
+        { "co": "CO2", "kl": ["K5", "K6"], "description": "Design and prove correctness of optimization algorithms." },
+        { "co": "CO3", "kl": ["K2", "K5"], "description": "Distinguish P, NP, NP-Hard and NP-Complete problems." },
+        { "co": "CO4", "kl": ["K2", "K4"], "description": "Apply sorting, graph shortest path and MST algorithms." },
+        { "co": "CO5", "kl": ["K2", "K3"], "description": "Apply recursion, divide-and-conquer and greedy paradigms." }
+      ],
+      "units": [
+        {
+          "unit_number": 1,
+          "title": "Complexity Analysis & Linear-Time Sorting",
+          "hours": 8,
+          "co_tags": ["CO1", "CO4"],
+          "bloom_levels": ["K4", "K6"],
+          "topics": [
+            "Recurrence Relations, Master Theorem & Recursion Tree",
+            "QuickSort, MergeSort & HeapSort Complexity Analysis",
+            "Linear-Time Sorting (Counting, Radix, Bucket) & Order Statistics"
+          ]
+        },
+        {
+          "unit_number": 2,
+          "title": "Advanced Data Structures",
+          "hours": 8,
+          "co_tags": ["CO1", "CO4"],
+          "bloom_levels": ["K4", "K5"],
+          "topics": [
+            "Red-Black Trees (Properties, Rotations, Insertion)",
+            "B-Trees & Skip Lists",
+            "Binomial Heaps & Fibonacci Heaps (Amortized Analysis)"
+          ]
+        },
+        {
+          "unit_number": 3,
+          "title": "Divide & Conquer and Greedy Algorithms",
+          "hours": 8,
+          "co_tags": ["CO4", "CO5"],
+          "bloom_levels": ["K2", "K4"],
+          "topics": [
+            "Strassen's Matrix Multiplication & Convex Hull",
+            "Fractional Knapsack, Job Sequencing & Huffman Coding",
+            "MST (Prim, Kruskal) & Single-Source Shortest Paths (Dijkstra, Bellman-Ford)"
+          ]
+        },
+        {
+          "unit_number": 4,
+          "title": "Dynamic Programming, Backtracking & Branch and Bound",
+          "hours": 8,
+          "co_tags": ["CO2", "CO4"],
+          "bloom_levels": ["K4", "K6"],
+          "topics": [
+            "0/1 Knapsack, LCS, Matrix Chain & Floyd-Warshall APSP",
+            "Backtracking: N-Queens, Graph Coloring & Sum of Subsets",
+            "Branch and Bound: Travelling Salesman Problem (TSP)"
+          ]
+        },
+        {
+          "unit_number": 5,
+          "title": "String Matching, NP-Completeness & Randomized Algorithms",
+          "hours": 8,
+          "co_tags": ["CO3"],
+          "bloom_levels": ["K2", "K5"],
+          "topics": [
+            "String Matching (Naive, Rabin-Karp, KMP) & FFT",
+            "P, NP, NP-Complete, NP-Hard & Cook's Theorem",
+            "Approximation Algorithms & Randomized Algorithms"
+          ]
+        }
+      ]
+    },
+    {
+      "course_code": "BCS055",
+      "alt_codes": [],
+      "name": "Machine Learning Techniques",
+      "curated_subject_name": "Artificial Intelligence & Machine Learning",
+      "ml_graph_id": "cs-ai-ml",
+      "year": 3,
+      "semester": 5,
+      "credits": 3,
+      "difficulty": 4,
+      "category": "Elective",
+      "eval_scheme": { "ct": 20, "ta": 10, "te": 70, "total": 100 },
+      "hard_prereqs": ["BCS303", "BCS301"],
+      "soft_prereqs": ["BCS503"],
+      "next_flows": ["BCS701"],
+      "unit_bridges": [],
+      "aliases": ["bcs055", "machine learning techniques", "machine learning", "ml"],
+      "course_outcomes": [
+        { "co": "CO1", "kl": ["K1", "K2"], "description": "Understand ML paradigms and well-posed learning problems." },
+        { "co": "CO2", "kl": ["K1", "K3"], "description": "Apply regression, Bayesian learning and SVM." },
+        { "co": "CO3", "kl": ["K2", "K3"], "description": "Apply decision tree learning and instance-based models." },
+        { "co": "CO4", "kl": ["K4", "K6"], "description": "Design neural networks, CNNs and unsupervised clustering." },
+        { "co": "CO5", "kl": ["K4", "K5"], "description": "Optimize ML models using reinforcement and ensemble evaluation." }
+      ],
+      "units": [
+        { "unit_number": 1, "title": "Foundations of Machine Learning", "hours": 8, "co_tags": ["CO1"], "bloom_levels": ["K1", "K2"], "topics": ["Well-Posed Learning Problems & Hypothesis Space", "Supervised vs Unsupervised vs Reinforcement Learning", "Overfitting, Bias-Variance & ML vs Data Science"] },
+        { "unit_number": 2, "title": "Regression, Bayesian Learning & SVM", "hours": 8, "co_tags": ["CO2"], "bloom_levels": ["K2", "K3"], "topics": ["Linear & Logistic Regression, Gradient Descent", "Bayes Theorem, Naive Bayes & EM Algorithm", "Support Vector Machines & Kernel Trick (Linear, Poly, RBF)"] },
+        { "unit_number": 3, "title": "Decision Trees & Instance-Based Learning", "hours": 8, "co_tags": ["CO3"], "bloom_levels": ["K2", "K3"], "topics": ["Entropy, Information Gain & ID3 Algorithm", "Inductive Bias & Pruning", "k-NN, Locally Weighted Regression & RBF Networks"] },
+        { "unit_number": 4, "title": "Neural Networks & Deep Learning (CNN)", "hours": 8, "co_tags": ["CO4"], "bloom_levels": ["K4", "K6"], "topics": ["Perceptron, MLP & Backpropagation Derivation", "Convolutional Neural Networks (Conv, Pooling, FC Layers)", "Self-Organizing Maps (SOM)"] },
+        { "unit_number": 5, "title": "Reinforcement Learning & Genetic Optimization", "hours": 8, "co_tags": ["CO5"], "bloom_levels": ["K4", "K5"], "topics": ["MDP, Q-Learning & Value Iteration", "Genetic Algorithms & Evolutionary Search", "Model Evaluation Metrics (Confusion Matrix, ROC-AUC, Cross-Validation)"] }
+      ]
+    },
+    {
+      "course_code": "BCS601",
+      "alt_codes": [],
+      "name": "Software Engineering",
+      "curated_subject_name": "Software Engineering & System Design",
+      "ml_graph_id": "cs-software-eng",
+      "year": 3,
+      "semester": 6,
+      "credits": 4,
+      "difficulty": 3,
+      "category": "Core",
+      "eval_scheme": { "ct": 20, "ta": 10, "te": 70, "total": 100 },
+      "hard_prereqs": ["BCS403", "BCS501"],
+      "soft_prereqs": ["BCS502"],
+      "next_flows": ["BCS753", "BCS073"],
+      "unit_bridges": [],
+      "aliases": ["bcs601", "software engineering", "software engineering & system design", "se"],
+      "course_outcomes": [
+        { "co": "CO1", "kl": ["K1", "K2"], "description": "Analyze SDLC process models and software characteristics." },
+        { "co": "CO2", "kl": ["K1", "K2"], "description": "Prepare IEEE SRS documents and SQA frameworks (ISO 9000, CMM)." },
+        { "co": "CO3", "kl": ["K2", "K3"], "description": "Apply modular design metrics (Coupling, Cohesion, Cyclomatic Complexity)." },
+        { "co": "CO4", "kl": ["K3"], "description": "Formulate white-box, black-box and regression testing strategies." },
+        { "co": "CO5", "kl": ["K5"], "description": "Manage cost estimation (COCOMO), risk and software maintenance." }
+      ],
+      "units": [
+        { "unit_number": 1, "title": "Software Crisis & SDLC Process Models", "hours": 8, "co_tags": ["CO1"], "bloom_levels": ["K1", "K2"], "topics": ["Software Crisis & Quality Attributes", "Waterfall, Prototype, Spiral & Evolutionary Models", "Agile & Iterative Enhancement Models"] },
+        { "unit_number": 2, "title": "SRS & Software Quality Assurance", "hours": 8, "co_tags": ["CO2"], "bloom_levels": ["K1", "K2"], "topics": ["Requirements Elicitation, DFD & IEEE 830 SRS", "Verification vs Validation", "ISO 9000, SEI-CMM Levels & SQA Plans"] },
+        { "unit_number": 3, "title": "Software Design & Complexity Metrics", "hours": 8, "co_tags": ["CO3"], "bloom_levels": ["K2", "K3"], "topics": ["Coupling, Cohesion & Modular Design", "Function Point (FP) & Halstead Software Science", "Cyclomatic Complexity & Control Flow Graphs"] },
+        { "unit_number": 4, "title": "Software Testing Strategies", "hours": 8, "co_tags": ["CO4"], "bloom_levels": ["K3"], "topics": ["Unit, Integration, System & Acceptance Testing", "Black-Box (BVA, Equivalence Partitioning) vs White-Box (Basis Path)", "Regression Testing & Test-Driven Development"] },
+        { "unit_number": 5, "title": "Software Maintenance, COCOMO & Risk", "hours": 8, "co_tags": ["CO5"], "bloom_levels": ["K5"], "topics": ["Corrective, Adaptive & Perfective Maintenance", "COCOMO Cost Estimation & Configuration Management", "Software Re-engineering, Reverse Engineering & CASE Tools"] }
+      ]
+    },
+    {
+      "course_code": "BCS602",
+      "alt_codes": [],
+      "name": "Compiler Design",
+      "curated_subject_name": "Compiler Design",
+      "ml_graph_id": "cs-compiler-design",
+      "year": 3,
+      "semester": 6,
+      "credits": 4,
+      "difficulty": 5,
+      "category": "Core",
+      "eval_scheme": { "ct": 20, "ta": 10, "te": 70, "total": 100 },
+      "hard_prereqs": ["BCS402", "BCS302"],
+      "soft_prereqs": ["BCS503"],
+      "next_flows": [],
+      "unit_bridges": [
+        { "source_code": "BCS402", "source_unit": 2, "target_unit": 1, "note": "Revise Regular Expressions & DFA Minimization (BCS402 Unit I-II) before Lexical Analyzers" },
+        { "source_code": "BCS402", "source_unit": 3, "target_unit": 2, "note": "Revise CFG Ambiguity & Derivations (BCS402 Unit III) before LL(1) and LR Parsing" }
+      ],
+      "aliases": ["bcs602", "compiler design", "compilers"],
+      "course_outcomes": [
+        { "co": "CO1", "kl": ["K3", "K6"], "description": "Design lexical analyzers and use LEX/YACC tools." },
+        { "co": "CO2", "kl": ["K2", "K6"], "description": "Construct LL(1), SLR, CLR and LALR parsing tables." },
+        { "co": "CO3", "kl": ["K4", "K5"], "description": "Design syntax-directed translators and intermediate code (TAC)." },
+        { "co": "CO4", "kl": ["K2", "K3"], "description": "Manage symbol tables and runtime storage activation records." },
+        { "co": "CO5", "kl": ["K2", "K4"], "description": "Apply DAG/peephole code optimization and target code generation." }
+      ],
+      "units": [
+        { "unit_number": 1, "title": "Compiler Phases & Lexical Analysis", "hours": 8, "co_tags": ["CO1"], "bloom_levels": ["K3", "K6"], "topics": ["Compiler Phases, Bootstrapping & Cross Compilers", "RE to DFA Optimization & LEX Generator", "CFGs, Ambiguity & YACC Tool"] },
+        { "unit_number": 2, "title": "Top-Down & Bottom-Up Parsing", "hours": 8, "co_tags": ["CO2"], "bloom_levels": ["K2", "K6"], "topics": ["FIRST/FOLLOW Sets & Predictive LL(1) Parsing", "Shift-Reduce & Operator Precedence Parsing", "LR(0), SLR(1), Canonical LR(1) & LALR(1) Tables"] },
+        {
+          "unit_number": 3,
+          "title": "Syntax-Directed Translation & Intermediate Code",
+          "hours": 8,
+          "co_tags": ["CO3"],
+          "bloom_levels": ["K4", "K5"],
+          "topics": [
+            "Synthesized vs Inherited Attributes (S-attributed & L-attributed)",
+            "Abstract Syntax Trees, Three-Address Code (TAC)",
+            "Quadruples, Triples & Control Flow Backpatching"
+          ]
+        },
+        { "unit_number": 4, "title": "Symbol Tables & Runtime Storage", "hours": 8, "co_tags": ["CO4"], "bloom_levels": ["K2", "K3"], "topics": ["Symbol Table Hashing & Scoping Structures", "Activation Records, Stack & Heap Allocation", "Lexical Error Recovery (Panic Mode, Phrase Level)"] },
+        { "unit_number": 5, "title": "Code Generation & Optimization", "hours": 8, "co_tags": ["CO5"], "bloom_levels": ["K2", "K4"], "topics": ["Basic Blocks, Flow Graphs & Loop Optimizations", "DAG Representation & Common Subexpression Elimination", "Peephole Optimization & Target Register Allocation"] }
+      ]
+    },
+    {
+      "course_code": "BCS603",
+      "alt_codes": [],
+      "name": "Computer Networks",
+      "curated_subject_name": "Computer Networks",
+      "ml_graph_id": "cs-networks",
+      "year": 3,
+      "semester": 6,
+      "credits": 4,
+      "difficulty": 3,
+      "category": "Core",
+      "eval_scheme": { "ct": 20, "ta": 10, "te": 70, "total": 100 },
+      "hard_prereqs": ["BCS302", "BCS401"],
+      "soft_prereqs": ["BCS301"],
+      "next_flows": ["BCS072", "BCS071", "BCS070"],
+      "unit_bridges": [],
+      "aliases": ["bcs603", "computer networks", "cn", "networking"],
+      "course_outcomes": [
+        { "co": "CO1", "kl": ["K1", "K2"], "description": "Explain OSI 7-layer vs TCP/IP architecture and physical media." },
+        { "co": "CO2", "kl": ["K3"], "description": "Apply framing, CRC error control, sliding window and MAC protocols." },
+        { "co": "CO3", "kl": ["K2", "K3"], "description": "Design IPv4/CIDR subnetting and routing algorithms." },
+        { "co": "CO4", "kl": ["K2", "K3"], "description": "Analyze TCP/UDP connection management, flow & congestion control." },
+        { "co": "CO5", "kl": ["K2", "K3"], "description": "Explain DNS, HTTP, SMTP, FTP and VPN application protocols." }
+      ],
+      "units": [
+        { "unit_number": 1, "title": "OSI/TCP-IP Models & Physical Layer", "hours": 8, "co_tags": ["CO1"], "bloom_levels": ["K1", "K2"], "topics": ["OSI Reference Model vs TCP/IP Suite", "Topologies, Transmission Media & Line Encoding", "Circuit vs Packet Switching & Multiplexing"] },
+        { "unit_number": 2, "title": "Data Link Layer & MAC Sublayer", "hours": 8, "co_tags": ["CO2"], "bloom_levels": ["K3"], "topics": ["Framing, Parity, Checksum & CRC Error Detection", "Stop-and-Wait, Go-Back-N & Selective Repeat Sliding Window", "ALOHA, CSMA/CD, CSMA/CA & Spanning Tree Switches"] },
+        { "unit_number": 3, "title": "Network Layer & Routing", "hours": 8, "co_tags": ["CO3"], "bloom_levels": ["K2", "K3"], "topics": ["IPv4 Classful/CIDR Subnetting, ARP, RARP, DHCP & ICMP", "Distance Vector (RIP), Link-State (OSPF) & BGP Routing", "Network Congestion Control & IPv6 Basics"] },
+        { "unit_number": 4, "title": "Transport Layer (TCP & UDP)", "hours": 8, "co_tags": ["CO4"], "bloom_levels": ["K2", "K3"], "topics": ["UDP vs TCP Headers & Port Multiplexing", "3-Way Handshake & Connection Teardown", "TCP Slow Start, AIMD Congestion Control & Flow Control"] },
+        { "unit_number": 5, "title": "Application Layer Protocols", "hours": 8, "co_tags": ["CO5"], "bloom_levels": ["K2"], "topics": ["DNS Resolution Hierarchy & Caching", "HTTP/HTTPS, Persistent Connections & Web Architecture", "SMTP, POP3/IMAP, FTP, Telnet & SNMP"] }
+      ]
+    },
+    {
+      "course_code": "BCS701",
+      "alt_codes": [],
+      "name": "Artificial Intelligence",
+      "curated_subject_name": "Artificial Intelligence & Machine Learning",
+      "ml_graph_id": "cs-ai-ml",
+      "year": 4,
+      "semester": 7,
+      "credits": 3,
+      "difficulty": 5,
+      "category": "Core",
+      "eval_scheme": { "ct": 20, "ta": 10, "te": 70, "total": 100 },
+      "hard_prereqs": ["BCS503", "BCS303"],
+      "soft_prereqs": ["BCS055"],
+      "next_flows": ["BCS753", "BCS851"],
+      "unit_bridges": [
+        { "source_code": "BCS303", "source_unit": 3, "target_unit": 3, "note": "Revise Predicate Logic & Quantifiers (BCS303 Unit III) before FOPL Resolution & Prolog" }
+      ],
+      "aliases": ["bcs701", "artificial intelligence", "ai", "artificial intelligence & machine learning"],
+      "course_outcomes": [
+        { "co": "CO1", "kl": ["K2"], "description": "Understand intelligent agents and PEAS task environments." },
+        { "co": "CO2", "kl": ["K3"], "description": "Apply uninformed, A* informed search, CSP and Alpha-Beta minimax." },
+        { "co": "CO3", "kl": ["K4"], "description": "Implement propositional/FOPL resolution and forward/backward chaining." },
+        { "co": "CO4", "kl": ["K4"], "description": "Analyze probabilistic reasoning (Bayesian networks) and fuzzy logic." },
+        { "co": "CO5", "kl": ["K5"], "description": "Evaluate NLP, robotics, multi-agent systems and Explainable AI (XAI)." }
+      ],
+      "units": [
+        { "unit_number": 1, "title": "Intelligent Agents & Problem Formulation", "hours": 8, "co_tags": ["CO1"], "bloom_levels": ["K2"], "topics": ["Turing Test, Rational Agents & PEAS Environments", "Agent Architectures (Reflex, Goal-Based, Utility-Based)", "State-Space Formulation of Classical AI Problems"] },
+        { "unit_number": 2, "title": "Search Strategies, CSP & Game Playing", "hours": 8, "co_tags": ["CO2"], "bloom_levels": ["K3"], "topics": ["BFS, DFS, IDS & Uniform-Cost Uninformed Search", "Greedy Best-First, Admissible Heuristics & A* Search", "CSP, Simulated Annealing & Minimax with Alpha-Beta Pruning"] },
+        { "unit_number": 3, "title": "Knowledge Representation & Logic", "hours": 8, "co_tags": ["CO3"], "bloom_levels": ["K4"], "topics": ["Propositional & First-Order Logic (FOPL) Inference", "Wumpus World, Forward & Backward Chaining", "Unification, Resolution Refutation & Prolog"] },
+        { "unit_number": 4, "title": "Reasoning Under Uncertainty & Neural Basics", "hours": 8, "co_tags": ["CO4"], "bloom_levels": ["K4"], "topics": ["Bayes' Rule & Bayesian Belief Networks", "Fuzzy Logic, Membership Functions & Defuzzification", "Perceptron, Backpropagation & ML Integration"] },
+        { "unit_number": 5, "title": "NLP, Multi-Agent Systems & Explainable AI (XAI)", "hours": 8, "co_tags": ["CO5"], "bloom_levels": ["K5"], "topics": ["NLP Pipeline & Machine Translation Basics", "Robotics Planning & Multi-Agent Coordination", "Explainable AI (SHAP, LIME) & Ethical AI Governance"] }
+      ]
+    },
+    {
+      "course_code": "BCS071",
+      "alt_codes": [],
+      "name": "Cloud Computing",
+      "curated_subject_name": "Distributed Systems & Cloud Computing",
+      "ml_graph_id": "cs-distributed-systems",
+      "year": 4,
+      "semester": 7,
+      "credits": 3,
+      "difficulty": 4,
+      "category": "Elective",
+      "eval_scheme": { "ct": 20, "ta": 10, "te": 70, "total": 100 },
+      "hard_prereqs": ["BCS401", "BCS603"],
+      "soft_prereqs": ["BCS501"],
+      "next_flows": [],
+      "unit_bridges": [],
+      "aliases": ["bcs071", "cloud computing", "distributed systems & cloud computing", "distributed systems"],
+      "course_outcomes": [
+        { "co": "CO1", "kl": ["K3"], "description": "Describe cloud computing evolution, elasticity and distributed principles." },
+        { "co": "CO2", "kl": ["K2"], "description": "Explain SOA, REST and CPU/Memory/I/O virtualization." },
+        { "co": "CO3", "kl": ["K2"], "description": "Compare NIST Cloud Architecture (IaaS, PaaS, SaaS) & Storage." },
+        { "co": "CO4", "kl": ["K2"], "description": "Analyze cloud resource provisioning, IAM and VM security." },
+        { "co": "CO5", "kl": ["K6"], "description": "Design scalable solutions with MapReduce, OpenStack & Cloud Federation." }
+      ],
+      "units": [
+        { "unit_number": 1, "title": "Cloud Foundations & Elasticity", "hours": 8, "co_tags": ["CO1"], "bloom_levels": ["K2", "K3"], "topics": ["NIST Characteristics, Elasticity & On-Demand Provisioning", "Parallel vs Distributed Computing Foundations"] },
+        { "unit_number": 2, "title": "SOA & Virtualization Internals", "hours": 8, "co_tags": ["CO2"], "bloom_levels": ["K2"], "topics": ["REST, Web Services & Publish-Subscribe", "Type-1/Type-2 Hypervisors, CPU/Memory/I/O Virtualization & Disaster Recovery"] },
+        { "unit_number": 3, "title": "Cloud Service Models (IaaS/PaaS/SaaS)", "hours": 8, "co_tags": ["CO3"], "bloom_levels": ["K2"], "topics": ["Public, Private & Hybrid Clouds", "IaaS, PaaS, SaaS & Object Storage (S3)"] },
+        { "unit_number": 4, "title": "Resource Management & Cloud Security", "hours": 8, "co_tags": ["CO4"], "bloom_levels": ["K2", "K4"], "topics": ["Inter-Cloud Provisioning & SLA Governance", "IAM, Multi-Tenancy Risks & VM Security"] },
+        { "unit_number": 5, "title": "Hadoop MapReduce, OpenStack & Federation", "hours": 8, "co_tags": ["CO5"], "bloom_levels": ["K5", "K6"], "topics": ["Hadoop HDFS & MapReduce Paradigm", "OpenStack Components & Four Levels of Cloud Federation"] }
+      ]
+    },
+    {
+      "course_code": "BCS072",
+      "alt_codes": [],
+      "name": "Cryptography and Network Security",
+      "curated_subject_name": "Cybersecurity & Applied Cryptography",
+      "ml_graph_id": "cs-cybersecurity",
+      "year": 4,
+      "semester": 7,
+      "credits": 3,
+      "difficulty": 4,
+      "category": "Elective",
+      "eval_scheme": { "ct": 20, "ta": 10, "te": 70, "total": 100 },
+      "hard_prereqs": ["BCS603", "BCS303"],
+      "soft_prereqs": [],
+      "next_flows": [],
+      "unit_bridges": [
+        { "source_code": "BCS303", "source_unit": 4, "target_unit": 2, "note": "Revise Groups, Rings, Fields & Modular Arithmetic (BCS303 Unit IV) before AES & RSA" }
+      ],
+      "aliases": ["bcs072", "cryptography and network security", "cybersecurity & applied cryptography", "cybersecurity", "cryptography"],
+      "course_outcomes": [
+        { "co": "CO1", "kl": ["K2"], "description": "Classify symmetric block ciphers (DES, AES) and public-key crypto." },
+        { "co": "CO2", "kl": ["K1"], "description": "Understand MAC, SHA hashing and digital signatures." },
+        { "co": "CO3", "kl": ["K4"], "description": "Analyze authentication vulnerabilities, Kerberos and X.509 PKI." },
+        { "co": "CO4", "kl": ["K3"], "description": "Apply PGP, S/MIME and key management protocols." },
+        { "co": "CO5", "kl": ["K2"], "description": "Summarize IPsec, SSL/TLS, IDS and Firewall defenses." }
+      ],
+      "units": [
+        { "unit_number": 1, "title": "Classical Ciphers & DES", "hours": 8, "co_tags": ["CO1"], "bloom_levels": ["K2"], "topics": ["CIA Triad, Security Attacks & Classical Substitution/Transposition", "Shannon Confusion & Diffusion, Feistel Structure", "DES, Triple DES & Block Cipher Modes (ECB/CBC/CTR)"] },
+        { "unit_number": 2, "title": "Finite Fields, AES & RSA", "hours": 8, "co_tags": ["CO1"], "bloom_levels": ["K2", "K3"], "topics": ["GF(p), Modular Arithmetic & Extended Euclidean Algorithm", "AES Rounds, Fermat/Euler Theorems & Chinese Remainder Theorem", "RSA Key Generation, Encryption & Primality Testing"] },
+        { "unit_number": 3, "title": "MAC, Cryptographic Hashes & Digital Signatures", "hours": 8, "co_tags": ["CO2"], "bloom_levels": ["K2", "K3"], "topics": ["MAC Requirements, SHA Family & Birthday Attack", "ElGamal & Digital Signature Standard (DSS)"] },
+        { "unit_number": 4, "title": "Key Distribution, PKI & Email Security", "hours": 8, "co_tags": ["CO3", "CO4"], "bloom_levels": ["K3", "K4"], "topics": ["Diffie-Hellman Key Exchange & X.509 Certificates", "Kerberos Authentication, PGP & S/MIME"] },
+        { "unit_number": 5, "title": "IPsec, SSL/TLS & Intrusion Detection", "hours": 8, "co_tags": ["CO5"], "bloom_levels": ["K2"], "topics": ["IPsec Architecture (AH & ESP Modes)", "SSL/TLS Handshake & SET", "Intrusion Detection Systems (IDS) & Firewalls"] }
+      ]
+    },
+    {
+      "course_code": "BCS070",
+      "alt_codes": [],
+      "name": "Internet of Things",
+      "curated_subject_name": "Internet of Things (IoT)",
+      "ml_graph_id": null,
+      "year": 4,
+      "semester": 7,
+      "credits": 3,
+      "difficulty": 3,
+      "category": "Elective",
+      "eval_scheme": { "ct": 20, "ta": 10, "te": 70, "total": 100 },
+      "hard_prereqs": ["BCS603"],
+      "soft_prereqs": ["BCS302"],
+      "next_flows": [],
+      "unit_bridges": [],
+      "aliases": ["bcs070", "internet of things", "iot"],
+      "course_outcomes": [
+        { "co": "CO1", "kl": ["K2"], "description": "Describe IoT architecture, M2M communication and design principles." },
+        { "co": "CO2", "kl": ["K2"], "description": "Illustrate sensors, RFID, WSN and embedded platforms (Arduino, Raspberry Pi)." },
+        { "co": "CO3", "kl": ["K4"], "description": "Analyze MAC, routing, node discovery and data aggregation protocols." },
+        { "co": "CO4", "kl": ["K3"], "description": "Program Arduino platforms and sensors for IoT applications." },
+        { "co": "CO5", "kl": ["K2", "K3"], "description": "Design IoT solutions for smart cities, e-health and industrial automation." }
+      ],
+      "units": [
+        { "unit_number": 1, "title": "IoT Vision & M2M Architecture", "hours": 8, "co_tags": ["CO1"], "bloom_levels": ["K2"], "topics": ["IoT Architectural View & M2M Communication", "IoT Protocol Layers & Design Standardization"] },
+        { "unit_number": 2, "title": "Sensors, RFID & Embedded Platforms", "hours": 8, "co_tags": ["CO2"], "bloom_levels": ["K2"], "topics": ["Sensors, Actuators, RFID & Wireless Sensor Networks", "Arduino, Raspberry Pi & ARM Cortex Overview"] },
+        { "unit_number": 3, "title": "IoT Networking & Routing Protocols", "hours": 8, "co_tags": ["CO3"], "bloom_levels": ["K4"], "topics": ["Wireless MAC Issues & RPL/CoAP/MQTT Protocols", "Node Discovery & Data Aggregation"] },
+        { "unit_number": 4, "title": "Programming Embedded IoT Hardware", "hours": 8, "co_tags": ["CO4"], "bloom_levels": ["K3"], "topics": ["Arduino IDE, GPIO/PWM & Sensor Libraries"] },
+        { "unit_number": 5, "title": "IoT Security & Smart Applications", "hours": 8, "co_tags": ["CO5"], "bloom_levels": ["K2", "K3"], "topics": ["IoT Security & Deployment Challenges", "Smart Metering, E-Health & Smart City Street Lighting"] }
+      ]
+    },
+    {
+      "course_code": "BCS073",
+      "alt_codes": [],
+      "name": "Design & Development of Applications",
+      "curated_subject_name": "Mobile & Application Engineering",
+      "ml_graph_id": null,
+      "year": 4,
+      "semester": 7,
+      "credits": 3,
+      "difficulty": 3,
+      "category": "Elective",
+      "eval_scheme": { "ct": 20, "ta": 10, "te": 70, "total": 100 },
+      "hard_prereqs": ["BCS403", "BCS502"],
+      "soft_prereqs": ["BCS601"],
+      "next_flows": [],
+      "unit_bridges": [],
+      "aliases": ["bcs073", "design & development of applications", "mobile app development", "android ios"],
+      "course_outcomes": [
+        { "co": "CO1", "kl": ["K2"], "description": "Understand mobile market drivers and application lifecycle." },
+        { "co": "CO2", "kl": ["K3"], "description": "Design hardware/software constrained mobile UIs and architectures." },
+        { "co": "CO3", "kl": ["K2"], "description": "Integrate multimedia, GPS and cloud backend patterns." },
+        { "co": "CO4", "kl": ["K3"], "description": "Build Android applications with Activities, Views & SQLite." },
+        { "co": "CO5", "kl": ["K2"], "description": "Contrast iOS Core Data, Swift and cross-platform ecosystems." }
+      ],
+      "units": [
+        { "unit_number": 1, "title": "Mobile Ecosystem & Requirements", "hours": 8, "co_tags": ["CO1"], "bloom_levels": ["K2"], "topics": ["Mobile App Market Drivers & Publishing", "Requirements Validation for Embedded/Mobile"] },
+        { "unit_number": 2, "title": "Mobile UI & Quality Constraints", "hours": 8, "co_tags": ["CO2"], "bloom_levels": ["K3"], "topics": ["Embedded OS Constraints & Mobile Architecture", "Touch Gestures, Performance & Battery Trade-offs"] },
+        { "unit_number": 3, "title": "Cloud, GPS & Design Patterns", "hours": 8, "co_tags": ["CO3"], "bloom_levels": ["K2"], "topics": ["Cloud-Backed Mobile Patterns (MVC/MVVM)", "GPS, Sensors & Social API Integration"] },
+        { "unit_number": 4, "title": "Android Development & SQLite", "hours": 8, "co_tags": ["CO4"], "bloom_levels": ["K3"], "topics": ["Android Activities, Intents & Lifecycle", "Local Persistence with SQLite & Server Sync"] },
+        { "unit_number": 5, "title": "iOS Platform, Core Data & Swift", "hours": 8, "co_tags": ["CO5"], "bloom_levels": ["K2"], "topics": ["iOS Architecture, Core Data & MapKit", "Swift Language Foundations"] }
+      ]
+    }
+  ]
+}

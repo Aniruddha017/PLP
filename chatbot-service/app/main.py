@@ -1,3 +1,4 @@
+from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -9,12 +10,26 @@ from app.api.routes.timetable import router as timetable_router
 from app.api.routes.syllabus import router as syllabus_router
 from app.api.routes.export import router as export_router
 from app.api.routes.recommendations import router as recommendations_router
+from app.api.routes.journey import router as journey_router
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    try:
+        from app.services.next_subject_service import next_subject_service
+        from app.services.checkpoint_service import checkpoint_service
+        next_subject_service._ensure_loaded()
+        checkpoint_service._load_pyq_bank()
+    except Exception as e:
+        print(f"[Startup] Warm preload skipped: {e}")
+    yield
 
 
 app = FastAPI(
     title="AI Personalized Learning - Chatbot Service",
     description="Microservice for Socratic educational chat completions powered by Groq and Supabase",
-    version="0.1.0",
+    version="0.2.0",
+    lifespan=lifespan,
 )
 
 # Enable CORS for frontend clients (React dev server, preview, production)
@@ -79,5 +94,10 @@ app.include_router(
 
 app.include_router(
     recommendations_router,
+    prefix="/api/v1",
+)
+
+app.include_router(
+    journey_router,
     prefix="/api/v1",
 )

@@ -14,7 +14,6 @@ import {
   Check,
   CheckCircle,
   CircleNotch,
-  Export,
   FileText,
   Lightbulb,
   Lightning,
@@ -37,7 +36,6 @@ export const CourseView = ({
   isThinking = false,
   onBack,
   onToggleTopicComplete,
-  onExportCoursePdf,
   onUnitGuideGenerated,
   onAskTutorInCourse,
 }) => {
@@ -93,19 +91,27 @@ export const CourseView = ({
     [course?.subjectName, activeTopic]
   );
 
-  // Mastery lookup helper
-  const getTopicMastery = (topicName) => {
+  // Mastery & syllabus-reading lookup helpers (explicit separation)
+  const getTopicRecord = (topicName) => {
     const key = normalizeTopicKey(topicName);
-    const match = topicMasteryList.find((m) => normalizeTopicKey(m.name) === key);
-    return match?.mastery ?? 0;
+    return topicMasteryList.find((m) => normalizeTopicKey(m.name) === key) || null;
   };
 
-  const completedCount = allTopics.filter((t) => getTopicMastery(t.topic_name) >= 70).length;
+  const getTopicMastery = (topicName) => {
+    return getTopicRecord(topicName)?.mastery ?? 0;
+  };
+
+  const isTopicStudied = (topicName) => {
+    const rec = getTopicRecord(topicName);
+    return Boolean(rec?.syllabusCompleted || (rec?.mastery ?? 0) >= 70);
+  };
+
+  const completedCount = allTopics.filter((t) => isTopicStudied(t.topic_name)).length;
   const courseProgressPct =
     allTopics.length > 0 ? Math.round((completedCount / allTopics.length) * 100) : 0;
 
   const currentTopicMastery = activeTopic ? getTopicMastery(activeTopic.topic_name) : 0;
-  const isCurrentTopicComplete = currentTopicMastery >= 70;
+  const isCurrentTopicComplete = activeTopic ? isTopicStudied(activeTopic.topic_name) : false;
 
   // Load personal notes lazily when the My Notes tab is opened
   useEffect(() => {
@@ -239,29 +245,22 @@ export const CourseView = ({
                 </span>
               )}
               <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
-                {completedCount} / {allTopics.length} Done ({courseProgressPct}%)
+                {completedCount} / {allTopics.length} Studied ({courseProgressPct}%)
               </span>
+              {currentTopicMastery > 0 ? (
+                <span className="text-[11px] font-mono font-semibold text-zinc-700 bg-zinc-100 border border-zinc-200 px-2 py-0.5 rounded-full">
+                  Verified Mastery: {currentTopicMastery}%
+                </span>
+              ) : isCurrentTopicComplete ? (
+                <span className="text-[10.5px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
+                  Read Only • Verify in Quiz/Progress
+                </span>
+              ) : null}
             </div>
           </div>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
-          {onExportCoursePdf && (
-            <button
-              type="button"
-              onClick={() =>
-                onExportCoursePdf({
-                  subjectName: course.subjectName,
-                  syllabusId: course.syllabusId || null,
-                })
-              }
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-zinc-200 hover:border-zinc-400 text-xs font-semibold text-zinc-800 cursor-pointer"
-            >
-              <Export size={13} weight="bold" />
-              <span className="hidden sm:inline">Course PDF</span>
-            </button>
-          )}
-
           <button
             type="button"
             onClick={() => setTutorDrawerOpen(true)}
@@ -320,8 +319,7 @@ export const CourseView = ({
                   {unitTopics.map((t, idx) => {
                     const tName = typeof t === 'string' ? t : t.topic_name;
                     const isSelected = activeTopic?.topic_name === tName;
-                    const mastery = getTopicMastery(tName);
-                    const isDone = mastery >= 70;
+                    const isDone = isTopicStudied(tName);
 
                     return (
                       <button
@@ -423,7 +421,7 @@ export const CourseView = ({
                 }`}
               >
                 <CheckCircle size={13} weight={isCurrentTopicComplete ? 'fill' : 'regular'} />
-                <span>{isCurrentTopicComplete ? 'Completed' : 'Mark Complete'}</span>
+                <span>{isCurrentTopicComplete ? 'Studied ✓' : 'Mark Studied'}</span>
               </button>
             )}
           </div>

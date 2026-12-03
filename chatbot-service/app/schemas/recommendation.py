@@ -31,6 +31,7 @@ class NextSubjectRequest(BaseModel):
 class SubjectRecommendationItem(BaseModel):
     subject_id: str
     subject_name: str
+    course_code: str | None = None
     year: int
     semester_recommended: int
     confidence: float = Field(..., description="Model confidence percentage (0-100)")
@@ -40,6 +41,9 @@ class SubjectRecommendationItem(BaseModel):
     missing_prerequisites: list[str] = Field(default_factory=list)
     is_flow_continuation: bool = False
     reasons: list[str] = Field(default_factory=list)
+    factor_breakdown: dict[str, float] = Field(default_factory=dict)
+    recommended_topic: dict | None = None
+    days_to_exam: int | None = None
 
 
 class NextSubjectResponse(BaseModel):

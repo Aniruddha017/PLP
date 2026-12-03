@@ -167,6 +167,7 @@ class QuizService:
             '      "id": 1,\n'
             '      "question_type": "mcq | msq | true_false | fill_blank | code_output",\n'
             '      "difficulty": "easy | medium | hard",\n'
+            '      "bloom_level": "K1 | K2 | K3 | K4 | K5",\n'
             '      "question": "Clear, precise problem statement.",\n'
             '      "code_snippet": "Optional code block for code_output questions, else empty string",\n'
             '      "options": ["Option A", "Option B", "Option C", "Option D"],\n'
@@ -293,15 +294,20 @@ class QuizService:
         student_answers: list[dict],
         user_id: str | None = None,
         conversation_id: str | None = None,
+        source_type: str = "concept_quiz",
     ) -> dict:
         """
         Scores student answers across all question types, persists the attempt in
-        public.quiz_attempts, and triggers adaptive topic mastery calibration.
+        public.quiz_attempts, logs unresolved mistakes, and updates multi-dimensional
+        SM-2 mastery calibration.
         """
+        from app.services.mistake_service import mistake_service
+
         answer_map = {a.get("question_id"): a for a in student_answers}
 
         correct_count = 0
         details = []
+        evaluated_pairs = []
 
         for q in questions:
             q_id = q.get("id")
@@ -348,10 +354,13 @@ class QuizService:
             if is_correct:
                 correct_count += 1
 
-            details.append({
+            detail = {
                 "question_id": q_id,
                 "question_type": q_type,
                 "difficulty": q_diff,
+                "bloom_level": q.get("bloom_level") or "",
+                "co_tag": q.get("co_tag") or "",
+                "unit_number": q.get("unit_number"),
                 "question": q.get("question"),
                 "selected_option": ans.get("selected_option_index"),
                 "user_answer_display": user_display,
@@ -360,17 +369,30 @@ class QuizService:
                 "is_correct": is_correct,
                 "explanation": q.get("explanation"),
                 "formula": q.get("key_formula", ""),
-            })
+            }
+            details.append(detail)
+            evaluated_pairs.append((q, detail))
 
         total = len(questions) or 1
         percentage = int(round((correct_count / total) * 100))
 
-        # Update mastery in database
-        new_mastery = mastery_service.update_mastery_from_quiz(
-            user_id=user_id or "",
+        # Update SM-2 + multi-dimensional mastery
+        mastery_res = mastery_service.update_mastery_detailed(
+            user_id=user_id,
             subject=subject,
             topic=topic,
-            quiz_percentage=percentage,
+            evaluated_pairs=evaluated_pairs,
+            fallback_percentage=percentage,
+            source_type=source_type,
+        )
+        new_mastery = int(mastery_res["new_mastery_percentage"])
+
+        # Log unresolved errors into automatic Mistake Bank
+        logged_mistakes = mistake_service.log_mistakes_from_attempt(
+            user_id=user_id,
+            subject=subject,
+            topic=topic,
+            evaluated_pairs=evaluated_pairs,
         )
 
         # Record quiz attempt in Supabase
@@ -390,12 +412,28 @@ class QuizService:
             except Exception as e:
                 print(f"[QuizService] Failed to record quiz attempt: {e}")
 
-        if percentage >= 90:
-            summary = f"Outstanding mastery! You answered {correct_count}/{total} correctly ({percentage}%). Topic status advanced."
+        conc = float(mastery_res.get("conceptual_score") or percentage)
+        app = float(mastery_res.get("application_score") or percentage)
+        if conc >= 70 and app < 55:
+            summary = (
+                f"Conceptual understanding is solid ({conc:.0f}%), but problem-solving ({app:.0f}%) needs work. "
+                f"Revisit worked examples and step-by-step traces on {topic}."
+            )
+        elif percentage >= 90:
+            summary = (
+                f"Strong verified mastery ({correct_count}/{total}, {percentage}%)! "
+                f"Spaced repetition extended next review by {mastery_res.get('interval_days', 4)} days."
+            )
         elif percentage >= 60:
-            summary = f"Solid progress! You scored {correct_count}/{total} ({percentage}%). Review the explanations below to close remaining gaps."
+            summary = (
+                f"Good progress ({correct_count}/{total}, {percentage}%). "
+                f"Review missed explanations below to lock {topic} into long-term retention."
+            )
         else:
-            summary = f"Review needed: You scored {correct_count}/{total} ({percentage}%). Use 'Ask AI Tutor' on any missed question to strengthen your fundamentals."
+            summary = (
+                f"Foundation gap detected ({correct_count}/{total}, {percentage}%). "
+                f"Revise core invariants in {topic} and clear your Mistake Bank drills before advancing."
+            )
 
         return {
             "subject": subject,
@@ -406,6 +444,11 @@ class QuizService:
             "new_mastery_percentage": new_mastery,
             "feedback_summary": summary,
             "details": details,
+            "conceptual_score": mastery_res.get("conceptual_score"),
+            "application_score": mastery_res.get("application_score"),
+            "pyq_score": mastery_res.get("pyq_score"),
+            "interval_days": mastery_res.get("interval_days"),
+            "mistakes_logged": len(logged_mistakes),
         }
 
 

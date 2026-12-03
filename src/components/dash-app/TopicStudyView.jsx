@@ -5,7 +5,6 @@ import {
   BookOpen,
   Code,
   Lightning,
-  Export,
   Sparkle,
   TrendUp,
   Stack,
@@ -37,7 +36,6 @@ export const TopicStudyView = ({
   isThinking = false,
   onSendMessage,
   onOpenQuiz,
-  onExportPdf,
   siblingTopics = [],
   onSelectSiblingTopic,
   masteryPercentage = 0,
@@ -120,20 +118,6 @@ export const TopicStudyView = ({
               <span>{masteryPercentage >= 70 ? 'Completed' : 'Mark Complete'}</span>
             </button>
           )}
-          <button
-            type="button"
-            onClick={() =>
-              onExportPdf?.({
-                subjectName,
-                topicName,
-                conversationId: conversation?.id,
-              })
-            }
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-zinc-200 hover:border-zinc-400 text-zinc-800 text-xs font-semibold shadow-2xs transition-colors cursor-pointer"
-          >
-            <Export size={13} weight="bold" />
-            <span>Export Topic PDF</span>
-          </button>
         </div>
       </div>
 

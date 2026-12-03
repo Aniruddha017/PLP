@@ -10,7 +10,6 @@ import {
   ArrowRight,
   UploadSimple,
   Trash,
-  Export,
   FileText,
   CircleNotch,
   CaretDown,
@@ -26,7 +25,6 @@ const IMPORTANCE_STYLES = {
 };
 
 export const SubjectsView = ({
-  onExportCoursePdf,
   onSyllabiUpdated,
   initialSearch = '',
   topicMasteryList = [],
@@ -226,7 +224,6 @@ export const SubjectsView = ({
         isThinking={isThinking}
         onBack={() => setActiveCourseState(null)}
         onToggleTopicComplete={onToggleTopicComplete}
-        onExportCoursePdf={onExportCoursePdf}
         onUnitGuideGenerated={handleUnitGuideGenerated}
         onAskTutorInCourse={onAskTutorInCourse}
       />
@@ -479,21 +476,6 @@ export const SubjectsView = ({
                         <span>Open Course</span>
                         <ArrowRight size={12} weight="bold" />
                       </button>
-                      {onExportCoursePdf && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            onExportCoursePdf({
-                              subjectName: syllabus.subject_name,
-                              syllabusId: syllabus.id,
-                            })
-                          }
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-zinc-200 hover:border-zinc-400 text-zinc-800 text-[11px] font-semibold transition-colors cursor-pointer"
-                        >
-                          <Export size={13} weight="bold" />
-                          <span>Export Course PDF</span>
-                        </button>
-                      )}
                       <button
                         type="button"
                         onClick={() => handleDeleteSyllabus(syllabus.id)}
@@ -640,17 +622,6 @@ export const SubjectsView = ({
                                 </>
                               )}
                             </button>
-                            {onExportCoursePdf && (
-                              <button
-                                type="button"
-                                onClick={() => onExportCoursePdf({ subjectName: subj.name })}
-                                title="Export Course PDF"
-                                className="inline-flex items-center gap-1 text-[10px] font-semibold text-zinc-600 hover:text-zinc-900 bg-zinc-100 hover:bg-zinc-200/80 px-2 py-0.5 rounded-full border border-zinc-200/60 transition-colors cursor-pointer"
-                              >
-                                <Export size={11} weight="bold" />
-                                <span>PDF</span>
-                              </button>
-                            )}
                             <span className="text-[10px] font-semibold text-zinc-500 uppercase tracking-wider bg-zinc-100 px-2 py-0.5 rounded-full border border-zinc-200/60">
                               {subj.topics.length} Topics
                             </span>

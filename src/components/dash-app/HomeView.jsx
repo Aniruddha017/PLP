@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '../auth/AuthContext';
 import homeDashboardService from '../../services/homeDashboardService';
 import { NextSubjectCard } from './NextSubjectCard';
+import { DailyStudyPlanCard } from './DailyStudyPlanCard';
 import {
   ArrowRight,
   BookOpen,
@@ -39,7 +40,9 @@ export const HomeView = ({
   onOpenSubjects,
   onOpenTimetable,
   onOpenProgress,
+  onOpenCheckpointQuiz,
   onOpenMobileMenu,
+  dailyRefreshKey = 0,
 }) => {
   const { user, userProfile } = useAuth();
   const [doubtInput, setDoubtInput] = useState('');
@@ -247,7 +250,30 @@ export const HomeView = ({
               )}
             </section>
 
-            {/* 2. ML Next Subject Predictor */}
+            {/* 2. Personalized Daily Study Plan ("What Should I Study Today?") */}
+            <DailyStudyPlanCard
+              userProfile={userProfile}
+              refreshKey={dailyRefreshKey}
+              onLaunchLearnTask={(task) => {
+                if (onOpenSubjects) {
+                  onOpenSubjects(task.subject_name || task.course_name || '');
+                } else {
+                  onStartTopic?.(task.subject_name || task.course_name, task.topic_name);
+                }
+              }}
+              onLaunchQuizTask={(task) =>
+                onOpenCheckpointQuiz?.({
+                  courseCode: task.course_code,
+                  subject: task.subject_name || task.course_name,
+                  mode: task.quiz_mode || 'topic',
+                  unitNumber: task.unit_number,
+                  topicName: task.topic_name,
+                  autoStart: true,
+                })
+              }
+            />
+
+            {/* 3. ML Next Subject Predictor */}
             <NextSubjectCard
               userProfile={userProfile}
               onStartTopic={onStartTopic}

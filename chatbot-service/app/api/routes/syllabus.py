@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
-from app.api.routes.chat import get_current_user_optional
+from app.api.routes.journey import get_current_user_sync_optional
 from app.schemas.syllabus import SyllabusResponse
 from app.services.syllabus_service import syllabus_service
 
@@ -16,7 +16,7 @@ async def upload_syllabus(
     semester: int | None = Form(None),
     academic_year: int | None = Form(None),
     university_name: str | None = Form(None),
-    current_user=Depends(get_current_user_optional),
+    current_user=Depends(get_current_user_sync_optional),
 ):
     if not current_user:
         raise HTTPException(
@@ -46,16 +46,16 @@ async def upload_syllabus(
 
 
 @router.get("/", response_model=list[SyllabusResponse])
-async def list_syllabi(current_user=Depends(get_current_user_optional)):
+def list_syllabi(current_user=Depends(get_current_user_sync_optional)):
     if not current_user:
         return []
     return syllabus_service.get_user_syllabi(current_user.id)
 
 
 @router.post("/units/{unit_id}/generate-guide")
-async def generate_unit_guide(
+def generate_unit_guide(
     unit_id: str,
-    current_user=Depends(get_current_user_optional),
+    current_user=Depends(get_current_user_sync_optional),
 ):
     if not current_user:
         raise HTTPException(
@@ -71,9 +71,9 @@ async def generate_unit_guide(
 
 
 @router.delete("/{syllabus_id}")
-async def delete_syllabus(
+def delete_syllabus(
     syllabus_id: str,
-    current_user=Depends(get_current_user_optional),
+    current_user=Depends(get_current_user_sync_optional),
 ):
     if not current_user:
         raise HTTPException(status_code=401, detail="Authentication required.")

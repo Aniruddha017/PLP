@@ -234,16 +234,31 @@ export const NextSubjectCard = ({ userProfile, onStartTopic, onOpenSubjects }) =
                   <Sparkle size={11} weight="fill" />
                   <span>Recommended Next</span>
                 </span>
+                {topRec.course_code && (
+                  <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-zinc-900 text-white">
+                    {topRec.course_code}
+                  </span>
+                )}
                 <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-600">
                   Year {topRec.year} • Sem {topRec.semester_recommended}
                 </span>
                 <span className="text-[11px] font-mono font-semibold text-zinc-700">
-                  {topRec.confidence}% match
+                  {topRec.confidence}% priority
                 </span>
+                {topRec.days_to_exam !== null && topRec.days_to_exam !== undefined && (
+                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
+                    Exam in {topRec.days_to_exam}d
+                  </span>
+                )}
               </div>
               <h3 className="font-display font-bold text-lg sm:text-xl text-zinc-900">
                 {topRec.subject_name}
               </h3>
+              {topRec.recommended_topic && (
+                <p className="text-xs text-zinc-500">
+                  Priority topic: <strong className="text-zinc-800">{topRec.recommended_topic.topic_name}</strong> ({topRec.recommended_topic.reason})
+                </p>
+              )}
             </div>
 
             <button
@@ -266,6 +281,18 @@ export const NextSubjectCard = ({ userProfile, onStartTopic, onOpenSubjects }) =
                 </li>
               ))}
             </ul>
+            {topRec.factor_breakdown && Object.keys(topRec.factor_breakdown).length > 0 && (
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                {Object.entries(topRec.factor_breakdown).map(([factor, pct]) => (
+                  <span
+                    key={factor}
+                    className="text-[10px] font-medium px-2 py-0.5 rounded-md bg-white border border-zinc-200 text-zinc-600"
+                  >
+                    {factor}: <strong className="font-mono text-zinc-900">{pct}%</strong>
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
 
           {alternatives.length > 0 && (

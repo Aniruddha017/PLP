@@ -15,14 +15,23 @@ class QuizQuestion(BaseModel):
     hint: str = ""
     explanation: str
     key_formula: str = ""
+    # Adaptive AKTU metadata (optional for backwards compatibility)
+    unit_number: int | None = None
+    topic_name: str = ""
+    co_tag: str = ""
+    bloom_level: str = ""
+    marks: int | None = None
+    exam_session: str = ""
+    marking_scheme: list[str] = Field(default_factory=list)
 
 
 class QuizGenerateRequest(BaseModel):
     subject: str
     topic: str
-    difficulty: str = "medium"  # easy, medium, hard, mixed (also accepts beginner/intermediate/advanced)
+    difficulty: str = "medium"  # easy, medium, hard, mixed
     question_count: int = 8
     conversation_id: str | None = None
+    mode: str = "topic"  # topic | pyq | weak_area | revision
 
 
 class QuizGenerateResponse(BaseModel):
@@ -43,6 +52,7 @@ class QuizEvaluateRequest(BaseModel):
     subject: str
     topic: str
     conversation_id: str | None = None
+    source_type: str = "concept_quiz"  # concept_quiz | pyq
     questions: list[QuizQuestion]
     student_answers: list[StudentAnswer]
 
@@ -56,3 +66,8 @@ class QuizEvaluateResponse(BaseModel):
     new_mastery_percentage: int
     feedback_summary: str
     details: list[dict] = Field(default_factory=list)
+    conceptual_score: float | None = None
+    application_score: float | None = None
+    pyq_score: float | None = None
+    interval_days: int | None = None
+    mistakes_logged: int = 0

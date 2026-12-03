@@ -51,6 +51,7 @@ async def evaluate_quiz(
         student_answers=[a.model_dump() for a in request.student_answers],
         user_id=user_id,
         conversation_id=request.conversation_id,
+        source_type=request.source_type,
     )
 
     return QuizEvaluateResponse(**result)
